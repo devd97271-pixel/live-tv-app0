@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Live TV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{--bg:#0f1218;--p:#171b24;--m:#8a8f9c;--a:#1f86e0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#f2f2f2;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;background:#000}
+button,input,select{background:#0b0d12;color:#fff;border:1px solid #333;border-radius:10px;padding:9px 13px;font:inherit}
+#guide{position:fixed;inset:0;background:var(--bg);display:none;grid-template:auto 1fr/230px 1fr}
+#guide.on{display:grid}
+header{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--p)}
+header b{font-size:20px}header input{flex:1;min-width:0;border-radius:22px}
+#cnt{padding:12px 16px;color:var(--m);border-bottom:1px solid #222}
+#cats{overflow:auto;border-right:1px solid #222}
+.c{padding:14px 18px;color:var(--m);font-size:18px}
+.c.sel{color:#fff}.c.f,.r.f{background:#3a3f4b;color:#fff}
+#list{overflow:auto}
+.r{display:flex;align-items:center;gap:14px;padding:10px 16px;font-size:19px;border-bottom:1px solid #1b1f28}
+.r .n{color:var(--m);width:42px}
+.r img{width:46px;height:46px;object-fit:contain;background:#262b36;border-radius:6px}
+.r .s{margin-left:auto;color:#5a5a50;font-size:26px;padding:0 6px}.r .s.on{color:#fc3}
+#info{position:fixed;left:10px;right:10px;bottom:10px;background:#101216ee;border:1px solid #2a2d35;border-radius:16px;padding:12px 16px;display:none}
+#info.on{display:block}
+#info .h{display:flex;align-items:center;gap:14px;font-size:22px}#info .h img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}
+#info .h span{margin-left:auto}
+.l{display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 10px;background:#1a2030;border-radius:10px}
+.l i{font-style:normal;background:var(--a);border-radius:6px;padding:3px 10px;font-size:14px}.l i.x{background:#555b68}
+.l span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l u{width:25%;height:5px;background:#26304a;border-radius:3px;overflow:hidden}.l u s{display:block;height:100%;background:var(--a)}
+.l em{font-style:normal;color:#ddd;font-size:15px}
+.ft{display:flex;gap:8px;margin-top:8px;color:var(--m);font-size:14px;align-items:center}.ft button{padding:6px 12px}
+#num{position:fixed;top:20px;right:30px;font-size:56px;display:none;text-shadow:0 0 8px #000}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:20px;display:none;z-index:9}
+#set{position:fixed;inset:0;background:#000d;display:none;z-index:5;align-items:center;justify-content:center}
+#set.on{display:flex}
+#set>div{background:var(--p);padding:20px;border-radius:16px;width:min(520px,94%);max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#sv div{display:flex;gap:8px;margin-bottom:6px}#sv button:first-child{flex:1;text-align:left}
+button:focus,input:focus,select:focus{outline:2px solid var(--a)}
+@media(max-width:700px){#guide{grid-template:auto auto 1fr/1fr}header{grid-column:1}header b{display:none}
+#cats{display:flex;overflow-x:auto;border:0;grid-row:2}.c{white-space:nowrap;padding:10px 14px}#cnt{display:none}#list{grid-row:3}}
+</style></head><body>
+<video id="v" autoplay playsinline></video>
+<div id="guide"><header><b>TV Guide</b><input id="q" placeholder="Search channels"><select id="gen"></select><button id="x">✕</button></header>
+<div><div id="cnt"></div><div id="cats"></div></div><div id="list"></div></div>
+<div id="info"></div><div id="num"></div><div id="toast"></div>
+<div id="set"><div><h3>Settings</h3><div id="sv"></div>
+<input id="nn" placeholder="Server name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL"><button id="add">Add server</button>
+<input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
+<script>
+const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
+const pad=n=>String(n).padStart(3,'0'),esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+let servers=LS('servers')||[],si=LS('si')||0,man,cats=[],ci=1,cf=1,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt;
+const base=()=>servers[si].url.replace(/\/manifest\.json.*$/,''),j=async u=>(await fetch(u)).json();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2500)}
+async function loadServer(){
+ if(!servers.length){openSet();return false}
+ try{man=await j(base()+'/manifest.json')}catch(e){toast('Manifest load nahi hua');return false}
+ cats=[{id:'__fav',name:'★ Favourites'},...(man.catalogs||[]).filter(c=>c.type==='tv')];
+ ci=cf=cats.length>1?1:0;genre='';renderCats();await loadCat();return true}
+async function loadCat(){
+ const c=cats[ci],q=$('#q').value.trim();
+ if(c.id==='__fav')chans=Object.values(favs).filter(x=>x.name.toLowerCase().includes(q.toLowerCase()));
+ else{const x=[];if(genre)x.push('genre='+encodeURIComponent(genre));if(q)x.push('search='+encodeURIComponent(q));
+  try{chans=(await j(`${base()}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`)).metas||[]}catch(e){chans=[];toast('Channels load nahi hue')}}
+ fi=0;renderList()}
+function renderCats(){
+ $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('')+`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
+ const g=cats[ci]?.extra?.find(x=>x.name=='genre')?.options||[];
+ $('#gen').innerHTML='<option value="">All</option>'+g.map(o=>`<option>${esc(o)}</option>`).join('');$('#gen').style.display=g.length?'':'none';$('#gen').value=genre;mark()}
+function renderList(){
+ $('#cnt').textContent=`${chans.length} Channels`;
+ $('#list').innerHTML=chans.map((c,i)=>`<div class="r" data-i="${i}"><span class="n">${pad(i+1)}</span><img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'"><span>${esc(c.name)}</span><span class="s${favs[c.id]?' on':''}" data-s="${i}">${favs[c.id]?'★':'☆'}</span></div>`).join('');mark()}
+function mark(){document.querySelectorAll('.f').forEach(e=>e.classList.remove('f'));
+ const e=(pane=='list'?$('#list').children[fi]:$('#cats').children[cf]);if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function selCat(i){if(i>=cats.length)return openSet();ci=cf=i;genre='';pane='list';renderCats();loadCat()}
+function toggleFav(c){if(favs[c.id])delete favs[c.id];else favs[c.id]={id:c.id,name:c.name,logo:c.logo||c.poster};LS('favs',favs);cats[ci].id=='__fav'?loadCat():renderList()}
+async function play(c){
+ cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster},ci:cats[ci]?.id,genre,si});showInfo(c);
+ try{streams=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){streams=[]}
+ sti=0;if(!streams.length)return toast('Stream nahi mila');start();$('#guide').classList.remove('on')}
+function start(){
+ const v=$('#v'),s=streams[sti],h=s.behaviorHints?.proxyHeaders?.request||{};if(hls){hls.destroy();hls=null}
+ if(window.Hls&&Hls.isSupported()&&!/\.mp4(\?|$)/i.test(s.url)){
+  hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
+  hls.loadSource(s.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&nextStream())}else v.src=s.url;
+ v.play().catch(()=>{})}
+function nextStream(){if(sti+1<streams.length){sti++;start();toast(`Stream ${sti+1}/${streams.length}`)}else toast('Stream chal nahi raha')}
+function step(d){if(!chans.length)return;const i=chans.findIndex(x=>x.id==cur?.id);play(chans[(i+d+chans.length)%chans.length])}
+async function nowNext(c){
+ let p=[];
+ try{const m=(await j(`${base()}/meta/tv/${encodeURIComponent(c.id)}.json`)).meta||{};
+  p=(m.epg||m.programs||m.videos||[]).map(x=>({t:x.title||x.name,s:+new Date(x.start||x.released||x.startTime),e:+new Date(x.end||x.endTime||0)})).filter(x=>x.t&&x.s)}catch(e){}
+ if(!p.length&&xmltv)p=xmlFor(c.name);
+ p.sort((a,b)=>a.s-b.s);p.forEach((x,i)=>x.e=x.e||p[i+1]?.s||x.s+36e5);
+ const n=Date.now(),i=p.findIndex(x=>x.s<=n&&n<x.e);return i<0?{}:{now:p[i],next:p[i+1]}}
+const xt=s=>{const m=(s||'').match(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\s*([+-]\d\d)(\d\d)?/);return m?Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7]}:${m[8]||'00'}`):0};
+const nm=n=>n.toLowerCase().replace(/\s*(hd|sd)$/,'').trim();
+const xmlFor=n=>{const k=Object.keys(xmltv.ch).find(k=>xmltv.ch[k].some(x=>nm(x)==nm(n)));return k?xmltv.pr[k]:[]};
+async function loadXml(){const u=LS('epg');if(!u)return;
+ try{const r=await fetch(u),b=/\.gz(\?|$)/.test(u)?r.body.pipeThrough(new DecompressionStream('gzip')):r.body;
+  const d=new DOMParser().parseFromString(await new Response(b).text(),'text/xml');xmltv={ch:{},pr:{}};
+  d.querySelectorAll('channel').forEach(e=>xmltv.ch[e.getAttribute('id')]=[...e.querySelectorAll('display-name')].map(n=>n.textContent));
+  d.querySelectorAll('programme').forEach(e=>{const k=e.getAttribute('channel');(xmltv.pr[k]=xmltv.pr[k]||[]).push({t:e.querySelector('title')?.textContent,s:xt(e.getAttribute('start')),e:xt(e.getAttribute('stop'))})})}
+ catch(e){toast('EPG load nahi hua')}}
+async function showInfo(c){
+ const b=$('#info'),d=new Date(),i=chans.findIndex(x=>x.id==c.id);b.classList.add('on');
+ b.innerHTML=`<div class="h"><img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'"><b>${i<0?'':pad(i+1)+' '}${esc(c.name)}</b><span>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${tm(d)}</span></div><div id="np"></div>
+ <div class="ft"><button onclick="step(-1)">▲</button><button onclick="step(1)">▼</button><button onclick="nextStream()">Stream ⟳</button><span style="flex:1"></span><button onclick="openGuide()">‹ TV Guide</button></div>`;
+ clearTimeout(it);it=setTimeout(()=>b.classList.remove('on'),7000);
+ const {now,next}=await nowNext(c);if(cur?.id!=c.id)return;
+ const row=(l,x,k)=>`<div class="l"><i class="${k}">${l}</i><span>${esc(x.t)}</span>${k?'':`<u><s style="width:${Math.min(100,(Date.now()-x.s)/(x.e-x.s)*100)}%"></s></u>`}<em>${tm(x.s)} - ${tm(x.e)}</em></div>`;
+ $('#np').innerHTML=now?row('NOW',now,'')+(next?row('NEXT',next,'x'):''):'<div class="l"><span>EPG available nahi</span></div>'}
+function openGuide(){$('#guide').classList.add('on');pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}
+function openSet(){$('#set').classList.add('on');renderSet();$('#ep').value=LS('epg')||'';$('#sv').querySelector('button')?.focus()}
+function renderSet(){$('#sv').innerHTML=servers.map((s,i)=>`<div><button onclick="pick(${i})">${i==si?'✓ ':''}${esc(s.name)}</button><button onclick="del(${i})">✕</button></div>`).join('')}
+async function pick(i){si=i;LS('si',i);renderSet();$('#set').classList.remove('on');if(await loadServer())openGuide()}
+function del(i){servers.splice(i,1);LS('servers',servers);si=0;LS('si',0);renderSet()}
+$('#add').onclick=()=>{const u=$('#nu').value.trim();if(!u)return;servers.push({name:$('#nn').value.trim()||'Server '+(servers.length+1),url:u});LS('servers',servers);$('#nn').value=$('#nu').value='';pick(servers.length-1)};
+$('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();$('#set').classList.remove('on')};
+$('#x').onclick=()=>$('#guide').classList.remove('on');
+$('#gen').onchange=e=>{genre=e.target.value;loadCat()};
+$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(loadCat,400)};
+$('#cats').onclick=e=>{const c=e.target.closest('.c');c&&selCat(+c.dataset.i)};
+$('#list').onclick=e=>{const r=e.target.closest('.r');if(!r)return;const c=chans[+r.dataset.i];e.target.dataset.s!==undefined?toggleFav(c):play(c)};
+$('#v').onclick=()=>cur&&showInfo(cur);
+document.onkeydown=e=>{
+ const k=e.key,t=e.target.tagName;
+ if($('#set').classList.contains('on')){if(k=='Escape')$('#sx').click();return}
+ if(t=='INPUT'||t=='SELECT'){if(k=='Escape'||k=='ArrowDown'){e.target.blur();pane='list';mark()}return}
+ if(/^\d$/.test(k)){buf+=k;const n=$('#num');n.textContent=buf;n.style.display='block';clearTimeout(bt);
+  bt=setTimeout(()=>{const c=chans[+buf-1];buf='';n.style.display='none';c?play(c):toast('Channel nahi mila')},2000);return}
+ const g=$('#guide').classList.contains('on');
+ if(!g){
+  if(k=='ArrowUp')step(-1);else if(k=='ArrowDown')step(1);
+  else if(k=='Enter'){e.repeat?nextStream():cur&&showInfo(cur)}
+  else if(['ArrowLeft','Escape','Backspace','ContextMenu','m'].includes(k))openGuide();else return;
+  e.preventDefault();return}
+ if(k=='ArrowDown'||k=='ArrowUp'){const d=k=='ArrowDown'?1:-1;
+  if(pane=='list'){if(fi==0&&d<0)$('#q').focus();else fi=Math.max(0,Math.min(chans.length-1,fi+d))}else cf=Math.max(0,Math.min(cats.length,cf+d))}
+ else if(k=='ArrowLeft')pane='cats';else if(k=='ArrowRight')pane='list';
+ else if(k=='Enter'){pane=='list'?chans[fi]&&play(chans[fi]):selCat(cf)}
+ else if((k=='f'||k=='*')&&pane=='list'&&chans[fi])toggleFav(chans[fi]);
+ else if((k=='Escape'||k=='Backspace')&&cur)$('#guide').classList.remove('on');else return;
+ mark();e.preventDefault()};
+(async()=>{
+ const ok=await loadServer();loadXml();const l=LS('last');
+ if(ok&&l&&l.si==si){const x=cats.findIndex(c=>c.id==l.ci);if(x>0){ci=cf=x;genre=l.genre||'';renderCats();await loadCat()}play(l.c)}
+ else if(ok)$('#guide').classList.add('on')})();
+</script></body></html>
