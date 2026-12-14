@@ -1,0 +1,3 @@
+{"appId":"com.livetv.app","appName":"Live TV","webDir":"www",
+"server":{"androidScheme":"http","cleartext":true},
+"plugins":{"CapacitorHttp":{"enabled":true}}}
