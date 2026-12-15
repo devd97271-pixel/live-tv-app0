@@ -14,7 +14,17 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - run: npm install
+      - name: Write project config and install Capacitor
+        run: |
+          cat > package.json <<'EOF'
+          {"name":"live-tv-app","version":"1.2.0","private":true,
+          "dependencies":{"@capacitor/android":"^6.1.2","@capacitor/app":"^6.0.2","@capacitor/cli":"^6.1.2","@capacitor/core":"^6.1.2"}}
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.livetv.app","appName":"Live TV","webDir":"www","android":{"allowMixedContent":true},"server":{"androidScheme":"http","cleartext":true},"plugins":{"CapacitorHttp":{"enabled":true}}}
+          EOF
+          npm install --no-audit --no-fund
+          ls node_modules/.bin | grep -x cap
       - run: mkdir -p www && cp index.html www/
       - run: npx cap add android
       - name: Android TV launcher and landscape
