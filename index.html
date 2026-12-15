@@ -48,7 +48,7 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #pad{position:fixed;right:2vh;top:14vh;width:48vh;background:#101216f5;border-radius:2.4vh;padding:2.4vh;display:none;z-index:4}#pad.on{display:block}
 #pad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vh;margin-top:1.4vh}.k{background:#242a36;border-radius:1.6vh;padding:2vh 0;text-align:center;font-size:4.4vh}
 #bdg{position:fixed;right:2vh;top:2vh;min-width:40vh;background:#101216f5;border-radius:2vh;padding:2vh 3vh;font-size:4.6vh;display:none;align-items:center;gap:2vh;z-index:4}#bdg.on{display:flex}#bdg img{width:7vh;height:7vh;object-fit:contain;margin-left:auto}
-#nosig{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:44vh;padding:4vh;background:#000c;border-radius:3vh;display:none;align-items:center;flex-direction:column;gap:2.4vh;font-size:5vh;color:#ddd;pointer-events:none}#nosig.on{display:flex}
+#nosig{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);min-width:44vh;padding:4vh;background:#000c;border-radius:3vh;display:none;align-items:center;flex-direction:column;gap:2.4vh;font-size:5vh;color:#ddd;pointer-events:none;text-align:center}#nosig.on{display:flex}#guide.on~#nosig{display:none!important}#ne{font-size:2.6vh;color:#999;max-width:60vw}
 #nosig i{width:22vh;height:15vh;border:1.6vh solid #fff;border-radius:2.4vh;display:block;position:relative}#nosig i:after{content:'';position:absolute;left:50%;top:30%;width:4vh;height:4vh;border-radius:50%;background:#2196f3;transform:translateX(-50%)}
 #toast{position:fixed;top:3vh;left:50%;transform:translateX(-50%);background:#000d;padding:1.6vh 3.4vh;border-radius:5vh;display:none;z-index:9;font-size:3.6vh;white-space:nowrap}
 #dlg,#set{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on{display:flex}
@@ -60,10 +60,10 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #sv div{display:flex;gap:1vh;margin-bottom:1vh}#sv button:first-child{flex:1;text-align:left}
 button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 </style></head><body>
-<video id="v" autoplay playsinline></video>
-<div id="guide"><header><b>TV Guide</b><button id="ex">⏻ Exit</button><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select></header>
+<video id="v" autoplay playsinline poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video>
+<div id="guide"><header><b>TV Guide</b><button id="ex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg> Exit</button><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select></header>
 <div id="side"><div id="cnt"></div><div id="cats"></div><div id="sets"></div></div><div id="list"></div></div>
-<div id="nosig"><i></i>No Signal</div><div id="qp"></div><div id="rec"></div><div id="info"></div>
+<div id="nosig"><i></i>No Signal<small id="ne"></small></div><div id="qp"></div><div id="rec"></div><div id="info"></div>
 <div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
 <div id="set"><div><h3>Add Addon / Servers</h3><div id="sv"></div>
 <input id="nn" placeholder="Addon name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL (…/manifest.json)"><button id="add">Add addon</button>
@@ -132,28 +132,28 @@ function chMenu(i){const c=chans[i];if(!c)return;fi=i;
    dlg('Hide Channel',[{t:'Yes, hide this channel',f:()=>{if(t.on){S.hid.__dna=1;sv()}hide(c)}},{t:'No',f:()=>{}},t])}},
   {t:favs[c.id]?'Remove Favourite':'Add Favourite',f:()=>toggleFav(c)},{t:'Move',f:()=>{mv=i;renderList();toast('Use Up/Down, then OK to save')}}])}
 function hide(c){S.hid[c.id]=1;sv();loadCat()}
-/* playback with automatic failover */
+/* playback: native player first, hls.js second, next link only on a hard error (no timers) */
+const V=$('#v');let tries=[],tk=0;
 async function play(c){
  cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},ci:cats[ci]?.id,genre,si});
  rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},...rec.filter(x=>x.id!=c.id)].slice(0,12);LS('rec',rec);
- vis('#nosig',0);showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);clearTimeout(wd);
- try{streams=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){streams=[]}
- if(cur!==c)return;sti=0;streams.length?start():vis('#nosig',1)}
+ vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);
+ let ss=[];try{ss=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){$('#ne').textContent='Addon request failed'}
+ if(cur!==c)return;
+ tries=ss.flatMap(s=>{const hd=s.behaviorHints?.proxyHeaders?.request,hl=!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)&&window.Hls&&Hls.isSupported();
+  return hd&&hl?[{s,m:'hls'},{s,m:'native'}]:hl?[{s,m:'native'},{s,m:'hls'}]:[{s,m:'native'}]});
+ sti=0;if(tries.length)start();else{if(!$('#ne').textContent)$('#ne').textContent='Addon returned no stream links';vis('#nosig',1)}}
 function start(){
- const v=$('#v'),s=streams[sti],h=s.behaviorHints?.proxyHeaders?.request||{};clearTimeout(wd);clearTimeout(wt);if(hls){hls.destroy();hls=null}
- if(window.Hls&&Hls.isSupported()&&!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)){
-  hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
-  hls.loadSource(s.url);hls.attachMedia(v);
-  hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(d.details=='manifestParsingError'&&!s.nt){s.nt=1;hls.destroy();hls=null;v.src=s.url;v.play().catch(()=>{})}else nextStream()})}
- else v.src=s.url;
- v.play().catch(()=>{});wd=setTimeout(nextStream,8000)}
-function nextStream(){clearTimeout(wd);clearTimeout(wt);
- if(sti+1<streams.length){sti++;toast(`Trying stream ${sti+1} of ${streams.length}…`);start()}
- else{if(hls){hls.destroy();hls=null}$('#v').removeAttribute('src');vis('#nosig',1)}}
-const V=$('#v');
-V.ontimeupdate=()=>{if(V.currentTime>.5&&wd){clearTimeout(wd);wd=0;vis('#nosig',0)}};
-V.onplaying=()=>clearTimeout(wt);V.onwaiting=()=>{clearTimeout(wt);wt=setTimeout(nextStream,12000)};
-V.onloadedmetadata=()=>{if(isFinite(V.duration)&&V.duration>0&&V.duration<600)nextStream()};
+ const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{},my=++tk;
+ if(hls){hls.destroy();hls=null}V.removeAttribute('src');
+ if(m=='hls'){hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
+  hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&my==tk)fail('hls: '+d.details)})}
+ else V.src=s.url;
+ V.play().catch(()=>{})}
+function fail(why){$('#ne').textContent=why;
+ if(sti+1<tries.length){sti++;start()}else{if(hls){hls.destroy();hls=null}V.removeAttribute('src');vis('#nosig',1)}}
+V.onplaying=()=>vis('#nosig',0);
+V.onerror=()=>{if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
 function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0){const c=byNum[num(cur)+d];return c&&play(c)}if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
 /* EPG */
 async function nowNext(c){
