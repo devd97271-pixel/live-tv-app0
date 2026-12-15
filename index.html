@@ -47,22 +47,33 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #qm{position:fixed;right:2vh;top:8vh;width:58vw;max-height:72vh;overflow:auto;background:#2b2b22e8;border-radius:3vh;padding:1.4vh;display:none;z-index:4}#qm.on{display:block}
 .qo{display:flex;align-items:center;gap:3vh;padding:0 3vh;height:12vh;border-radius:2vh;font-size:5vh}.qo b{width:4.4vh;height:4.4vh;border-radius:50%;border:.5vh solid #ddd;flex:none}
 .qo.f{background:#e6e6e6;color:#111}.qo.f b{border-color:#111}.qo.sel b{background:currentColor}
-.rc.f,.k.f,.o.f{background:#2f3540;outline:.5vh solid #6cb8ff}
-#rec{position:fixed;left:var(--sa);right:0;bottom:0;background:#0b0c0ff0;border-radius:3.4vh 3.4vh 0 0;padding:2.4vh 3vh;display:none;gap:2.4vh;overflow-x:auto}#rec.on{display:flex}
-.rc{flex:none;width:19vh;text-align:center;font-size:2.8vh;padding:1.4vh;border-radius:2vh;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rc img{width:12vh;height:12vh;object-fit:contain;background:#272c38;border-radius:1.6vh}
+.k.f,.o.f{background:#2f3540;outline:.5vh solid #6cb8ff}
+#rec{position:fixed;left:var(--sa);right:0;bottom:0;background:#0b0c0ff4;padding:2.6vh 3vh 3.2vh;display:none;flex-direction:column;gap:1.6vh}#rec.on{display:flex}
+.rt{display:flex;justify-content:space-between;font-size:3.4vh;color:#dfe2ea;padding:0 1vh}
+.rr{display:flex;gap:2.4vh;overflow-x:auto;padding:1vh}
+.rc{flex:none;width:25vh;height:29vh;border-radius:2.8vh;background:#262932;border:.5vh solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;padding:1.6vh}
+.rc img{width:15vh;height:15vh;object-fit:contain}.rc span{font-size:3.2vh;font-weight:bold;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc.f{border-color:#f0c969;background:#3a3d48}
 #pad{position:fixed;right:2vh;top:14vh;width:48vh;background:#101216f5;border-radius:2.4vh;padding:2.4vh;display:none;z-index:4}#pad.on{display:block}
 #pad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vh;margin-top:1.4vh}.k{background:#242a36;border-radius:1.6vh;padding:2vh 0;text-align:center;font-size:4.4vh}
 #bdg{position:fixed;right:2vh;top:2vh;min-width:40vh;background:#101216f5;border-radius:2vh;padding:2vh 3vh;font-size:4.6vh;display:none;align-items:center;gap:2vh;z-index:4}#bdg.on{display:flex}#bdg img{width:7vh;height:7vh;object-fit:contain;margin-left:auto}
 #nosig{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);min-width:44vh;padding:4vh;background:#000c;border-radius:3vh;display:none;align-items:center;flex-direction:column;gap:2.4vh;font-size:5vh;color:#ddd;pointer-events:none;text-align:center}#nosig.on{display:flex}#guide.on~#nosig{display:none!important}#ne{font-size:2.6vh;color:#999;max-width:60vw}
 #nosig i{width:22vh;height:15vh;border:1.6vh solid #fff;border-radius:2.4vh;display:block;position:relative}#nosig i:after{content:'';position:absolute;left:50%;top:30%;width:4vh;height:4vh;border-radius:50%;background:#2196f3;transform:translateX(-50%)}
 #toast{position:fixed;top:3vh;left:50%;transform:translateX(-50%);background:#000d;padding:1.6vh 3.4vh;border-radius:5vh;display:none;z-index:9;font-size:3.6vh;white-space:nowrap}
-#dlg,#set{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on{display:flex}
-#dlg>div,#set>div{background:#0b0c0f;border:1px solid #2b2e36;padding:3vh;border-radius:3vh;width:62vw;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:1.2vh}
-#dlg h3,#set h3{color:#aab;font-weight:600;letter-spacing:.3vh;font-size:3.2vh;text-transform:uppercase;margin:1vh 2vh 2vh}
+#dlg,#set,#nd{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on,#nd.on{display:flex}
+#dlg>div,#set>div,#nd>div{background:#0b0c0f;border:1px solid #2b2e36;padding:3vh;border-radius:3vh;width:62vw;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:1.2vh}
+#dlg h3,#set h3,#nd h3{color:#aab;font-weight:600;letter-spacing:.3vh;font-size:3.2vh;text-transform:uppercase;margin:1vh 2vh 2vh}
 .o{padding:0 3vh;height:12vh;border-radius:2vh;display:flex;justify-content:space-between;align-items:center;font-size:4.6vh}.o em{font-style:normal;color:var(--m);font-size:3.6vh}
-.tg{width:9vh;height:4.6vh;border-radius:3vh;background:#444;position:relative}.tg.on{background:var(--a)}
+.tg{width:9vh;height:4.6vh;border-radius:3vh;background:#444;position:relative;flex:none}.tg.on{background:var(--a)}
 .tg:after{content:'';position:absolute;top:.5vh;left:.5vh;width:3.6vh;height:3.6vh;border-radius:50%;background:#fff}.tg.on:after{left:4.9vh}
+#dlg.side{justify-content:flex-end;align-items:stretch;background:#0009}
+#dlg.side>div{width:38vw;max-height:none;height:100%;border-radius:4vh 0 0 4vh;background:#06070a;padding:2vh 4vh 9vh;gap:0}
+#dlg.side h3{font-size:5.6vh;color:#fff;text-transform:none;letter-spacing:0;margin:2vh 0 1vh;padding:0 0 2vh;border-bottom:1px solid #2b2e36}
+#dlg.side .o{height:15vh;border-radius:0;border-bottom:1px solid #2b2e36;font-size:5vh;padding:0 1vh 0 3vh}
+#dlg.side .o.f{background:#0b2b4b;outline:none}
+#dlg .ver{position:fixed;right:0;bottom:1.6vh;width:38vw;text-align:center;color:#aab;font-size:3.6vh}
 #sv div{display:flex;gap:1vh;margin-bottom:1vh}#sv button:first-child{flex:1;text-align:left}
+#nd>div{width:50vw}#nd input{font-size:5vh;text-align:center}#nd .bt{display:flex;gap:2vh}#nd .bt button{flex:1}
 button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 </style></head><body>
 <video id="v" autoplay playsinline poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video>
@@ -70,61 +81,77 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <div id="side"><div id="cnt"></div><div id="cats"></div><div id="sets"></div></div><div id="list"></div></div>
 <div id="nosig"><i></i>No Signal<small id="ne"></small></div><div id="qp"></div><div id="qm"></div><div id="rec"></div><div id="info"></div>
 <div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
+<div id="nd"><div><h3 id="ndt"></h3><input id="ni" type="number" inputmode="numeric" placeholder="New channel number"><div class="bt"><button id="nok">Set number</button><button id="ncx">Cancel</button></div></div></div>
 <div id="set"><div><h3>Add Addon / Servers</h3><div id="sv"></div>
 <input id="nn" placeholder="Addon name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL (…/manifest.json)"><button id="add">Add addon</button>
 <input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
 <script>
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd|fhd)$/,'').trim();
-const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]],MODES=[['Normal','contain'],['Zoom','cover'],['Stretch','fill']];
-let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},rec=LS('rec')||[];
-let hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,wt,ALL=[],byCat={},numMap={},byNum={},allP,rn=0,listReady=false,played=0;
-const num=c=>c?(numMap[c.id]||c.n||0):0,im=c=>esc(c.logo||c.poster||''),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',!!on);
-const base=()=>servers[si].url.replace(/\/manifest\.json.*$/,''),j=async u=>(await fetch(u)).json();
+const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
+let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},nums=LS('nums')||{},rec=LS('rec')||[];
+let hls,tries=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,ALL=[],byCat={},baseNum={},numMap={},byNum={},allP,rn=0,listReady=false,played=0,lcT=0,ndc=null;
+const baseOf=s=>s.url.replace(/\/manifest\.json.*$/,''),base=()=>servers[si]?baseOf(servers[si]):'',j=async u=>(await fetch(u)).json();
+const fk=c=>(c.sv||base())+'|'+c.id,im=c=>esc(c.logo||c.poster||''),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',!!on);
+const num=c=>{if(!c)return 0;if(c.sv&&c.sv!=base())return 0;return numMap[c.id]||c.n||0};
 const exitApp=()=>window.Capacitor?.Plugins?.App?.exitApp?.();
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2500)}
+for(const k of Object.keys(favs))if(!k.includes('|')){const f=favs[k];delete favs[k];f.sv=f.sv||base();favs[f.sv+'|'+f.id]=f;LS('favs',favs)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2600)}
 function applyFs(){$('#guide').style.setProperty('--z',FS[S.fs][1])}
 function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);vis('#info',0);vis('#rec',0);vis('#qp',0);pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}}
-/* dialogs */
-function dlg(title,items,keep,i=0){D={title,items,keep,i};drawD()}
-function drawD(){const e=$('#dlg');e.classList.add('on');e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+/* dialogs (settings opens as a side panel) */
+function dlg(title,items,keep,i=0,side=false){D={title,items,keep,i,side};drawD()}
+function drawD(){const e=$('#dlg');e.classList.add('on');e.classList.toggle('side',!!D.side);
+ e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<div class="ver">Version 1.4.0</div>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
 function closeD(){D=null;vis('#dlg',0)}
 function pickD(i){const x=D.items[i];if(!x)return;D.i=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
 function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];sv();k=='auto'&&toast('Auto Start: '+(S.auto?'ON':'OFF'));f&&f();settings(D?D.i:0)}});
  dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:servers[si]?.name||'None',f:serverMenu},{t:'Add Addon (Manifest URL)',f:openSet},{t:'Hide Categories',f:hideCats},
- t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.3',v:'Stremio live TV player'}])}],true,i)}
+ t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
+ {t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},
+ {t:'Reset channel numbers',f:()=>{delete nums[base()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.4',v:'Stremio live TV player'}])}],true,i,true)}
 function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
 function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
-/* data */
+/* data: every page of every catalog */
 function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
-const cu=(c,g)=>`${base()}/catalog/tv/${encodeURIComponent(c.id)}${g?'/genre='+encodeURIComponent(g):''}.json`;
-const getM=async(c,g)=>{try{return(await j(cu(c,g))).metas||[]}catch(e){return[]}};
+const cu=(c,o,bs)=>{const x=[];o.g&&x.push('genre='+encodeURIComponent(o.g));o.q&&x.push('search='+encodeURIComponent(o.q));o.skip&&x.push('skip='+o.skip);return `${bs}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`};
+const getPage=async(c,o,bs)=>{try{return(await j(cu(c,o,bs))).metas||[]}catch(e){return[]}};
+async function getM(c,g,bs=base(),q,maxP=80){const out=[],seen=new Set;let skip=0;
+ for(let p=0;p<maxP;p++){const l=await getPage(c,{g,q,skip},bs),nw=l.filter(x=>x.id&&!seen.has(x.id));if(!nw.length)break;nw.forEach(x=>{seen.add(x.id);x.sv=bs;out.push(x)});skip+=l.length}
+ return out}
+const manC={},manOf=bs=>manC[bs]||(manC[bs]=j(bs+'/manifest.json').catch(()=>({})));
+async function searchSrv(bs,q){const m=await manOf(bs),cs=(m.catalogs||[]).filter(c=>c.type=='tv'&&c.extra?.some(e=>e.name=='search'));return(await Promise.all(cs.map(c=>getM(c,'',bs,q,3)))).flat()}
 const needAll=()=>allP||(allP=loadAll());
 async function loadAll(){
- const rs=await Promise.all(catalogs.map(async c=>[c,await getM(c)]));ALL=[];byCat={};numMap={};byNum={};let n=0;
- for(const[c,l]of rs){byCat[c.id]=l;for(const m of l)if(!numMap[m.id]){numMap[m.id]=++n;byNum[n]=m;ALL.push(m)}}
- for(const l of Object.values(byCat))for(const m of l)m.n=numMap[m.id]}
+ const bs=base(),rs=await Promise.all(catalogs.map(async c=>[c,await getM(c,'',bs)]));ALL=[];byCat={};baseNum={};let n=0;
+ for(const[c,l]of rs){byCat[c.id]=l;for(const m of l)if(!baseNum[m.id]){baseNum[m.id]=++n;ALL.push(m)}}
+ applyNums()}
+function applyNums(){numMap={...baseNum};const m=nums[base()]||{};for(const id in m)if(baseNum[id])numMap[id]=m[id];byNum={};for(const c of ALL)byNum[numMap[c.id]]=c;for(const l of Object.values(byCat))for(const x of l)x.n=numMap[x.id]}
 async function loadServer(){
  if(!servers.length){openSet();return false}
- try{man=await j(base()+'/manifest.json')}catch(e){toast('Could not load the addon manifest');return false}
- catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';allP=null;listReady=false;buildCats();return true}
+ try{man=await j(base()+'/manifest.json');manC[base()]=Promise.resolve(man)}catch(e){toast('Could not load the addon manifest');return false}
+ catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';allP=null;listReady=false;ALL=[];byCat={};baseNum={};numMap={};byNum={};buildCats();return true}
 async function loadCat(bg){
- const c=cats[ci],q=$('#q').value.trim().toLowerCase();let l;if(!bg)toast('Loading…');await needAll();
- if(c.id=='__fav')l=Object.values(favs).map(x=>({...x,n:numMap[x.id]||x.n}));
- else if(c.id=='__all'||(S.gs&&q))l=ALL;
- else l=genre?await getM(c,genre):(byCat[c.id]||[]);
- if(q)l=l.filter(x=>x.name.toLowerCase().includes(q));
+ const c=cats[ci],q=$('#q').value.trim(),ql=q.toLowerCase(),my=++lcT;let l;if(!bg)toast('Loading…');await needAll();if(my!=lcT)return;
+ const mt=x=>x.name.toLowerCase().includes(ql);
+ if(c.id=='__fav')l=Object.values(favs).filter(mt);
+ else if(S.gs&&q)l=[...ALL.filter(mt),...(await Promise.all(servers.map(s=>searchSrv(baseOf(s),q)))).flat()];
+ else if(c.id=='__all'){l=ALL;if(q)l=[...ALL.filter(mt),...await searchSrv(base(),q)]}
+ else{l=genre?await getM(c,genre):(byCat[c.id]||[]);if(q)l=l.filter(mt)}
+ if(my!=lcT)return;
+ const seen=new Set;l=l.filter(x=>{const k=fk(x);return!seen.has(k)&&seen.add(k)});
  if(S.cl){const s=new Set;l=l.filter(x=>{const k=nm(x.name);return!s.has(k)&&s.add(k)})}
- l=l.filter(x=>!S.hid[x.id]);const o=ord[c.id];if(o){l=[...l];l.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9))}
+ l=l.filter(x=>!S.hid[x.id]);
+ if(c.id!='__fav'){const o=ord[c.id];l=[...l];if(o)l.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9));else l.sort((a,b)=>(num(a)||1e9)-(num(b)||1e9))}
  chans=l;fi=0;listReady=true;renderList();if(!bg)$('#toast').style.display='none'}
 function renderCats(){
  $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('');
  $('#sets').innerHTML=`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
  const g=cats[ci]?.extra?.find(x=>x.name=='genre')?.options||[];
  $('#gen').innerHTML='<option value="">All genres</option>'+g.map(o=>`<option>${esc(o)}</option>`).join('');$('#gen').style.display=g.length?'':'none';$('#gen').value=genre;mark()}
-const rowH=(c,i)=>`<div class="r${i==mv?' mv':''}" data-i="${i}"><span class="n">${num(c)||''}</span><img loading="lazy" src="${im(c)}" onerror="this.style.visibility='hidden'"><span class="nm">${esc(c.name)}</span><span class="s${favs[c.id]?' on':''}" data-s="${i}">${favs[c.id]?'★':'☆'}</span></div>`;
+const rowH=(c,i)=>`<div class="r${i==mv?' mv':''}" data-i="${i}"><span class="n">${num(c)||''}</span><img loading="lazy" src="${im(c)}" onerror="this.style.visibility='hidden'"><span class="nm">${esc(c.name)}</span><span class="s${favs[fk(c)]?' on':''}" data-s="${i}">${favs[fk(c)]?'★':'☆'}</span></div>`;
 function renderList(){$('#cnt').textContent=`NOW / ${chans.length} Channels`;rn=Math.min(120,chans.length);$('#list').innerHTML=chans.slice(0,rn).map(rowH).join('');$('#list').scrollTop=0;mark()}
 function more(u){if(rn>=chans.length||u<rn-25)return;const e=Math.min(chans.length,Math.max(u+80,rn+120));$('#list').insertAdjacentHTML('beforeend',chans.slice(rn,e).map((c,k)=>rowH(c,rn+k)).join(''));rn=e}
 $('#list').onscroll=e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-800)more(rn)};
@@ -132,28 +159,42 @@ function mark(){document.querySelectorAll('.f').forEach(e=>e.classList.remove('f
  if(pane=='list'){more(fi);e=$('#list').children[fi]}else e=cf<cats.length?$('#cats').children[cf]:$('#sets').firstElementChild;
  if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function selCat(i){if(i>=cats.length)return settings();ci=cf=i;genre='';pane='list';renderCats();loadCat()}
-function toggleFav(c){if(favs[c.id]){delete favs[c.id];toast('Removed from Favourites')}else{favs[c.id]={id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)};toast('Added to Favourites')}LS('favs',favs);cats[ci].id=='__fav'?loadCat():renderList()}
+function toggleFav(c){const k=fk(c);if(favs[k]){delete favs[k];toast('Removed from Favourites')}else{favs[k]={id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:c.sv||base()};toast('Added to Favourites')}LS('favs',favs);cats[ci].id=='__fav'?loadCat(true):renderList()}
+/* channel menu: Hide / Favourite / Move / Change Number */
 function chMenu(i){const c=chans[i];if(!c)return;fi=i;
  dlg(c.name,[{t:'Hide',f:()=>{if(S.hid.__dna)return hide(c);const t={t:"Don't ask again",on:false,keep:1,f(){t.on=!t.on}};
    dlg('Hide Channel',[{t:'Yes, hide this channel',f:()=>{if(t.on){S.hid.__dna=1;sv()}hide(c)}},{t:'No',f:()=>{}},t])}},
-  {t:favs[c.id]?'Remove Favourite':'Add Favourite',f:()=>toggleFav(c)},{t:'Move',f:()=>{mv=i;renderList();toast('Use Up/Down, then OK to save')}}])}
-function hide(c){S.hid[c.id]=1;sv();loadCat()}
-/* playback: native player first, hls.js second, next link only on a hard error (no timers) */
-const V=$('#v');let tries=[],tk=0;
+  {t:favs[fk(c)]?'Remove Favourite':'Add Favourite',f:()=>toggleFav(c)},
+  {t:'Move',f:()=>{mv=i;renderList();toast('Tap a channel to move it there (remote: Up/Down, then OK)')}},
+  {t:'Change Number',v:String(num(c)||'—'),f:()=>askNum(c)}])}
+function hide(c){S.hid[c.id]=1;sv();loadCat(true)}
+function commitMove(){ord[cats[ci].id]=chans.map(x=>x.id);LS('ord',ord);mv=-1;renderList();toast('Order saved')}
+function moveTo(i){const[c]=chans.splice(mv,1);chans.splice(i,0,c);fi=i;commitMove()}
+function askNum(c){ndc=c;$('#ndt').textContent='Change number · '+c.name;$('#ni').value=num(c)||'';vis('#nd',1);$('#ni').focus();$('#ni').select()}
+function setNum(c,n){
+ if(c.sv&&c.sv!=base())return toast('Numbers can only be changed for the current addon');
+ n=Math.floor(+n);if(!(n>0))return toast('Enter a valid number');
+ const old=num(c),o=byNum[n],m=nums[base()]=nums[base()]||{};
+ if(o&&o.id!=c.id&&old)m[o.id]=old;m[c.id]=n;LS('nums',nums);applyNums();loadCat(true);
+ toast(o&&o.id!=c.id&&old?`${c.name} → ${n} · ${o.name} → ${old}`:`${c.name} → ${n}`)}
+$('#nok').onclick=()=>{vis('#nd',0);ndc&&setNum(ndc,$('#ni').value)};$('#ncx').onclick=()=>vis('#nd',0);
+/* playback: native player first, hls.js second, next link only on a hard error */
+const V=$('#v');
 async function play(c){
- cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},ci:cats[ci]?.id||LS('last')?.ci,genre:cats.length?genre:(LS('last')?.genre||''),si});
- rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},...rec.filter(x=>x.id!=c.id)].slice(0,12);LS('rec',rec);
- clearTimeout(wd);tries=[];vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);
- let ss=[];try{ss=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){$('#ne').textContent='Addon request failed'}
+ const bs=c.sv||base(),L=LS('last');cur=c;
+ LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},ci:cats[ci]?.id||L?.ci,genre:cats.length?genre:(L?.genre||''),si});
+ rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},...rec.filter(x=>!(x.id==c.id&&(x.sv||bs)==bs))].slice(0,12);LS('rec',rec);
+ clearTimeout(wd);tries=[];vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);vis('#qm',0);
+ let ss=[];try{ss=((await j(`${bs}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){$('#ne').textContent='Addon request failed'}
  if(cur!==c)return;
  tries=ss.flatMap(s=>{const hd=s.behaviorHints?.proxyHeaders?.request,hl=!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)&&window.Hls&&Hls.isSupported();
   return hd&&hl?[{s,m:'hls'},{s,m:'native'}]:hl?[{s,m:'native'},{s,m:'hls'}]:[{s,m:'native'}]});
  sti=0;if(tries.length)start();else{if(!$('#ne').textContent)$('#ne').textContent='Addon returned no stream links';vis('#nosig',1)}}
 function start(){
- clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{},my=++tk;
+ clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{};
  if(hls){hls.destroy();hls=null}V.removeAttribute('src');
- if(m=='hls'){hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
-  hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&my==tk)fail('hls: '+d.details)})}
+ if(m=='hls'){const my=hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
+  hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)fail('hls: '+d.details)})}
  else V.src=s.url;
  V.play().catch(()=>{});if(S.to)wd=setTimeout(()=>fail('timed out'),S.to*1000)}
 function fail(why){if(!tries.length)return;$('#ne').textContent=why;
@@ -164,7 +205,7 @@ function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0)return needAll()
 /* EPG */
 async function nowNext(c){
  let p=[];
- try{const m=(await j(`${base()}/meta/tv/${encodeURIComponent(c.id)}.json`)).meta||{};
+ try{const m=(await j(`${c.sv||base()}/meta/tv/${encodeURIComponent(c.id)}.json`)).meta||{};
   p=(m.epg||m.programs||m.videos||[]).map(x=>({t:x.title||x.name,s:+new Date(x.start||x.released||x.startTime),e:+new Date(x.end||x.endTime||0)})).filter(x=>x.t&&x.s)}catch(e){}
  if(!p.length&&xmltv)p=xmlFor(c.name);
  p.sort((a,b)=>a.s-b.s);p.forEach((x,i)=>x.e=x.e||p[i+1]?.s||x.s+36e5);
@@ -180,7 +221,7 @@ async function loadXml(){const u=LS('epg');if(!u)return;
 function showInfo(c){
  const b=$('#info'),d=new Date(),H=36e5,t0=Math.floor(Date.now()/H)*H;
  const sp=/sport|cricket|football|soccer|espn|\bten\b|f1|nba|wwe|fancode|sportz|dazn|golf|tennis/i.test(c.name+' '+(cats[ci]?.name||'')),L=sp?['Live Match','Sports Highlights']:['Live Program','Up Next'];
- b.classList.add('on');vis('#rec',0);vis('#qp',0);
+ b.classList.add('on');vis('#rec',0);vis('#qp',0);vis('#qm',0);
  const row=(l,x,k)=>`<div class="l"><i class="${k}">${l}</i><span>${esc(x.t)}</span>${k?'':`<u><s style="width:${Math.max(0,Math.min(100,(Date.now()-x.s)/(x.e-x.s)*100))}%"></s></u>`}<em>${tm(x.s)} - ${tm(x.e)}</em></div>`;
  const draw=(n,x)=>{$('#np').innerHTML=row('NOW',n,'')+row('NEXT',x,'x')};
  b.innerHTML=`<div class="h"><div class="lg"><img src="${im(c)}" onerror="this.remove()"></div><b>${num(c)||''} ${esc(c.name)}</b><span>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} &nbsp;${tm(d)}</span></div><div id="np"></div>
@@ -214,10 +255,10 @@ function digit(d){needAll();buf+=d;bdg();clearTimeout(bt);if(S.aok)bt=setTimeout
 async function tune(){clearTimeout(bt);const n=+buf;buf='';vis('#pad',0);vis('#bdg',0);await needAll();const c=byNum[n];c?play(c):toast('Channel not found')}
 function padPress(i){if(i==12){S.aok=!S.aok;sv();return drawPad()}const k=PK[i];k=='OK'?tune():k=='⌫'?(buf=buf.slice(0,-1),bdg()):digit(k)}
 $('#pad').onclick=e=>{const k=e.target.closest('.k');k&&(pk=+k.dataset.i,padPress(pk),drawPad())};
-/* recent */
-function openRec(){if(!rec.length)return toast('No recent channels');vis('#info',0);vis('#qp',0);vis('#rec',1);qi=0;drawRec()}
-function drawRec(){$('#rec').innerHTML=`<div class="rc" onclick="showInfo(cur)">ⓘ<br>Info</div>`+rec.map((c,i)=>`<div class="rc${i==qi?' f':''}" data-i="${i}"><img src="${im(c)}" onerror="this.style.visibility='hidden'"><br>${esc(c.name)}</div>`).join('');$('#rec .f')?.scrollIntoView({inline:'center',block:'nearest'})}
-$('#rec').onclick=e=>{const c=e.target.closest('.rc[data-i]');c&&play(rec[+c.dataset.i])};
+/* recently watched (big cards) */
+function openRec(){if(!rec.length)return toast('No recent channels');vis('#info',0);vis('#qp',0);vis('#qm',0);vis('#rec',1);qi=0;drawRec()}
+function drawRec(){$('#rec').innerHTML=`<div class="rt"><span>Recently Watched</span><span class="lk" onclick="showInfo(cur)">ⓘ Info</span></div><div class="rr">`+rec.map((c,i)=>`<div class="rc${i==qi?' f':''}" data-i="${i}"><img src="${im(c)}" onerror="this.style.visibility='hidden'"><span>${esc(c.name)}</span></div>`).join('')+'</div>';$('#rec .f')?.scrollIntoView({inline:'center',block:'nearest'})}
+$('#rec').onclick=e=>{const c=e.target.closest('.rc');c&&play(rec[+c.dataset.i])};
 /* addons */
 function openSet(){closeD();vis('#set',1);renderSet();$('#ep').value=LS('epg')||''}
 function renderSet(){$('#sv').innerHTML=servers.map((s,i)=>`<div><button onclick="pick(${i})">${i==si?'✓ ':''}${esc(s.name)}</button><button onclick="del(${i})">✕</button></div>`).join('')}
@@ -227,23 +268,23 @@ $('#add').onclick=()=>{const u=$('#nu').value.trim();if(!u)return;servers.push({
 $('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();vis('#set',0)};
 $('#ex').onclick=exitApp;
 $('#gen').onchange=e=>{genre=e.target.value;loadCat()};
-$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(loadCat,300)};
+$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(loadCat,400)};
 $('#side').onclick=e=>{const c=e.target.closest('.c');c&&selCat(+c.dataset.i)};
-$('#list').onclick=e=>{const r=e.target.closest('.r');if(!r)return;const i=+r.dataset.i;e.target.dataset.s!==undefined?toggleFav(chans[i]):mv>=0?saveMove():play(chans[i])};
-$('#list').oncontextmenu=e=>{e.preventDefault();const r=e.target.closest('.r');r&&toggleFav(chans[+r.dataset.i])};
+$('#list').onclick=e=>{const r=e.target.closest('.r');if(!r)return;const i=+r.dataset.i;if(e.target.dataset.s!==undefined)toggleFav(chans[i]);else if(mv>=0)moveTo(i);else play(chans[i])};
+$('#list').oncontextmenu=e=>{e.preventDefault();const r=e.target.closest('.r');r&&chMenu(+r.dataset.i)};
 /* touch: tap = recent, long press = quality/audio, swipe = channel */
 let ty=0,tl=0,tsw=0;
 V.ontouchstart=e=>{ty=e.touches[0].clientY;tl=tsw=0;V.lt=setTimeout(()=>{tl=1;openQP()},650)};
 V.ontouchmove=e=>{if(Math.abs(e.touches[0].clientY-ty)>20)clearTimeout(V.lt)};
 V.ontouchend=e=>{clearTimeout(V.lt);const d=e.changedTouches[0].clientY-ty;if(Math.abs(d)>80&&!tl){tsw=1;step(d<0?1:-1)}};
-V.onclick=()=>{if(tl||tsw){tl=tsw=0;return}if(open('#qp'))vis('#qp',0);else if(open('#rec'))vis('#rec',0);else openRec()};
-function saveMove(){ord[cats[ci].id]=chans.map(x=>x.id);LS('ord',ord);mv=-1;renderList();toast('Order saved')}
+V.onclick=()=>{if(tl||tsw){tl=tsw=0;return}if(open('#qm'))vis('#qm',0);else if(open('#qp'))vis('#qp',0);else if(open('#rec'))vis('#rec',0);else openRec()};
 /* back */
 function back(){
+ if(open('#nd'))return $('#ncx').click();
  if(D)return closeD();if(open('#set'))return $('#sx').click();
  if(open('#pad')){vis('#pad',0);buf='';return bdg()}
  if(open('#qm'))return vis('#qm',0);if(open('#qp'))return vis('#qp',0);if(open('#rec'))return vis('#rec',0);
- if(mv>=0){mv=-1;return loadCat()}
+ if(mv>=0){mv=-1;return loadCat(true)}
  if(open('#guide'))return cur?setG(false):exitApp();
  if(Date.now()-lastB<3000){lastB=0;setG(true)}else{lastB=Date.now();toast('Press back again to open TV Guide')}}
 window.Capacitor?.Plugins?.App?.addListener('backButton',back);
@@ -252,9 +293,10 @@ try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 /* keys (TV remote / keyboard) */
 document.onkeyup=()=>lp=0;
 document.onkeydown=e=>{
- const k=e.key,t=e.target.tagName,dn=k=='ArrowDown',up=k=='ArrowUp',lf=k=='ArrowLeft',rt=k=='ArrowRight',en=k=='Enter',bk=k=='Escape'||k=='Backspace'||k=='GoBack';
+ const k=e.key,t=e.target.tagName,dn=k=='ArrowDown',up=k=='ArrowUp',lf=k=='ArrowLeft',rt=k=='ArrowRight',en=k=='Enter',esk=k=='Escape'||k=='GoBack',bk=esk||k=='Backspace';
+ if(open('#nd')){if(esk)$('#ncx').click();else if(en&&t=='INPUT')$('#nok').click();return}
  if(D){if(dn||up)D.i=Math.max(0,Math.min(D.items.length-1,D.i+(dn?1:-1)));else if(en)pickD(D.i);else if(bk)closeD();else return;if(D)drawD();e.preventDefault();return}
- if(open('#set')){if(bk)$('#sx').click();return}
+ if(open('#set')){if(esk)$('#sx').click();return}
  if(t=='INPUT'||t=='SELECT'){if(k=='Escape'||dn){e.target.blur();pane='list';mark()}return}
  e.preventDefault();if(bk)return back();
  if(open('#pad')){if(/^\d$/.test(k))digit(k);else if(en)padPress(pk);else{pk=Math.max(0,Math.min(12,pk+(dn?3:up?-3:rt?1:lf?-1:0)));if(pk==12&&!dn)pk=11;drawPad()}return}
@@ -267,15 +309,15 @@ document.onkeydown=e=>{
   else if(lf){if(Date.now()-lastL<3000)setG(true);else{toast('Press ◄ again to open TV Guide');lastL=Date.now()}}
   else if(en){if(e.repeat){if(!lp){lp=1;openQP()}}else if(open('#info'))openRec();else cur&&showInfo(cur)}
   else if(k=='ContextMenu'||k=='m')setG(true);return}
- if(mv>=0){if(up||dn){const n=mv+(dn?1:-1);if(n>=0&&n<chans.length){[chans[mv],chans[n]]=[chans[n],chans[mv]];mv=fi=n;renderList()}}else if(en)saveMove();return}
+ if(mv>=0){if(up||dn){const n=mv+(dn?1:-1);if(n>=0&&n<chans.length){[chans[mv],chans[n]]=[chans[n],chans[mv]];mv=fi=n;renderList()}}else if(en)commitMove();return}
  if(up||dn){const d=dn?1:-1;
   if(pane=='list'){if(fi==0&&d<0)$('#q').focus();else fi=Math.max(0,Math.min(chans.length-1,fi+d))}else cf=Math.max(0,Math.min(cats.length,cf+d))}
- else if(lf)pane='cats';else if(rt)pane='list';
+ else if(lf)pane='cats';else if(rt){if(pane=='cats')pane='list';else chMenu(fi)}
  else if(en){if(pane=='list'){if(e.repeat){if(!lp){lp=1;chMenu(fi)}}else chans[fi]&&play(chans[fi])}else selCat(cf)}
  else if((k=='f'||k=='*')&&pane=='list'&&chans[fi])toggleFav(chans[fi]);
  mark()};
 (async()=>{
- applyFs();const l=LS('last'),auto=S.auto&&l&&servers[si]&&l.si==si;
+ applyFs();const l=LS('last'),auto=S.auto&&l&&servers.length;
  if(auto)play(l.c);
  const ok=await loadServer();loadXml();
  if(ok&&auto){const x=cats.findIndex(c=>c.id==l.ci);if(x>=0){ci=cf=x;genre=l.genre||'';renderCats()}}
