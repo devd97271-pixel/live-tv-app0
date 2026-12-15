@@ -41,8 +41,13 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 .l em{font-style:normal;font-weight:bold;font-size:3.8vh;white-space:nowrap;min-width:36%;text-align:right}
 .ft{display:flex;gap:3vh;margin-top:2vh;color:#c8ccd6;font-size:3.4vh;align-items:center}
 .kb{border:.4vh solid #aaa;border-radius:1.6vh;padding:.8vh 2.2vh;color:#fff;font-weight:bold}.lk{white-space:nowrap}
-#qp{position:fixed;left:var(--sa);right:0;bottom:0;background:#0b0c0ff0;border-radius:3.4vh 3.4vh 0 0;padding:3vh;display:none;gap:2vh}#qp.on{display:flex}
-.qc{flex:1;background:#171a22;border:1px solid #2a2d35;border-radius:2vh;padding:2.4vh 3vh;font-size:3.8vh}.qc small{color:var(--m);font-size:3vh}.qc.f,.rc.f,.k.f,.o.f{background:#2f3540;outline:.5vh solid #6cb8ff}
+#qp{position:fixed;left:var(--sa);right:0;bottom:0;background:linear-gradient(transparent,#000d 55%);padding:8vh 3vh 3vh;display:none;gap:2vh}#qp.on{display:flex}
+.qc{flex:1;display:flex;align-items:center;gap:3vh;border:.4vh solid transparent;border-radius:3.4vh;padding:2.6vh 3vh;min-width:0}.qc.f{background:#ffffff1f;border-color:#ffffff55}
+.qc svg{width:7vh;height:7vh;flex:none}.qc small{font-size:3.4vh;color:#cfd2d8}.qc>div{font-size:5.4vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qm{position:fixed;right:2vh;top:8vh;width:58vw;max-height:72vh;overflow:auto;background:#2b2b22e8;border-radius:3vh;padding:1.4vh;display:none;z-index:4}#qm.on{display:block}
+.qo{display:flex;align-items:center;gap:3vh;padding:0 3vh;height:12vh;border-radius:2vh;font-size:5vh}.qo b{width:4.4vh;height:4.4vh;border-radius:50%;border:.5vh solid #ddd;flex:none}
+.qo.f{background:#e6e6e6;color:#111}.qo.f b{border-color:#111}.qo.sel b{background:currentColor}
+.rc.f,.k.f,.o.f{background:#2f3540;outline:.5vh solid #6cb8ff}
 #rec{position:fixed;left:var(--sa);right:0;bottom:0;background:#0b0c0ff0;border-radius:3.4vh 3.4vh 0 0;padding:2.4vh 3vh;display:none;gap:2.4vh;overflow-x:auto}#rec.on{display:flex}
 .rc{flex:none;width:19vh;text-align:center;font-size:2.8vh;padding:1.4vh;border-radius:2vh;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rc img{width:12vh;height:12vh;object-fit:contain;background:#272c38;border-radius:1.6vh}
 #pad{position:fixed;right:2vh;top:14vh;width:48vh;background:#101216f5;border-radius:2.4vh;padding:2.4vh;display:none;z-index:4}#pad.on{display:block}
@@ -63,7 +68,7 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <video id="v" autoplay playsinline poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video>
 <div id="guide"><header><b>TV Guide</b><button id="ex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg> Exit</button><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select></header>
 <div id="side"><div id="cnt"></div><div id="cats"></div><div id="sets"></div></div><div id="list"></div></div>
-<div id="nosig"><i></i>No Signal<small id="ne"></small></div><div id="qp"></div><div id="rec"></div><div id="info"></div>
+<div id="nosig"><i></i>No Signal<small id="ne"></small></div><div id="qp"></div><div id="qm"></div><div id="rec"></div><div id="info"></div>
 <div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
 <div id="set"><div><h3>Add Addon / Servers</h3><div id="sv"></div>
 <input id="nn" placeholder="Addon name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL (…/manifest.json)"><button id="add">Add addon</button>
@@ -71,15 +76,15 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <script>
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd|fhd)$/,'').trim();
-const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{}},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]],MODES=[['Normal','contain'],['Zoom','cover'],['Stretch','fill']];
+const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]],MODES=[['Normal','contain'],['Zoom','cover'],['Stretch','fill']];
 let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},rec=LS('rec')||[];
-let hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,wt,ALL=[],byCat={},numMap={},byNum={},allP,rn=0;
+let hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,wt,ALL=[],byCat={},numMap={},byNum={},allP,rn=0,listReady=false,played=0;
 const num=c=>c?(numMap[c.id]||c.n||0):0,im=c=>esc(c.logo||c.poster||''),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',!!on);
 const base=()=>servers[si].url.replace(/\/manifest\.json.*$/,''),j=async u=>(await fetch(u)).json();
 const exitApp=()=>window.Capacitor?.Plugins?.App?.exitApp?.();
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2500)}
 function applyFs(){$('#guide').style.setProperty('--z',FS[S.fs][1])}
-function setG(on){vis('#guide',on);if(on){vis('#info',0);vis('#rec',0);vis('#qp',0);pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}}
+function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);vis('#info',0);vis('#rec',0);vis('#qp',0);pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}}
 /* dialogs */
 function dlg(title,items,keep,i=0){D={title,items,keep,i};drawD()}
 function drawD(){const e=$('#dlg');e.classList.add('on');e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
@@ -88,14 +93,15 @@ function pickD(i){const x=D.items[i];if(!x)return;D.i=i;const k=D.keep||x.keep;i
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
 function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];sv();k=='auto'&&toast('Auto Start: '+(S.auto?'ON':'OFF'));f&&f();settings(D?D.i:0)}});
  dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:servers[si]?.name||'None',f:serverMenu},{t:'Add Addon (Manifest URL)',f:openSet},{t:'Hide Categories',f:hideCats},
- t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.2',v:'Stremio live TV player'}])}],true,i)}
+ t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.3',v:'Stremio live TV player'}])}],true,i)}
 function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
 function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
 /* data */
 function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
 const cu=(c,g)=>`${base()}/catalog/tv/${encodeURIComponent(c.id)}${g?'/genre='+encodeURIComponent(g):''}.json`;
 const getM=async(c,g)=>{try{return(await j(cu(c,g))).metas||[]}catch(e){return[]}};
+const needAll=()=>allP||(allP=loadAll());
 async function loadAll(){
  const rs=await Promise.all(catalogs.map(async c=>[c,await getM(c)]));ALL=[];byCat={};numMap={};byNum={};let n=0;
  for(const[c,l]of rs){byCat[c.id]=l;for(const m of l)if(!numMap[m.id]){numMap[m.id]=++n;byNum[n]=m;ALL.push(m)}}
@@ -103,16 +109,16 @@ async function loadAll(){
 async function loadServer(){
  if(!servers.length){openSet();return false}
  try{man=await j(base()+'/manifest.json')}catch(e){toast('Could not load the addon manifest');return false}
- catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';allP=loadAll();buildCats();return true}
-async function loadCat(){
- const c=cats[ci],q=$('#q').value.trim().toLowerCase();let l;toast('Loading…');await allP;
+ catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';allP=null;listReady=false;buildCats();return true}
+async function loadCat(bg){
+ const c=cats[ci],q=$('#q').value.trim().toLowerCase();let l;if(!bg)toast('Loading…');await needAll();
  if(c.id=='__fav')l=Object.values(favs).map(x=>({...x,n:numMap[x.id]||x.n}));
  else if(c.id=='__all'||(S.gs&&q))l=ALL;
  else l=genre?await getM(c,genre):(byCat[c.id]||[]);
  if(q)l=l.filter(x=>x.name.toLowerCase().includes(q));
  if(S.cl){const s=new Set;l=l.filter(x=>{const k=nm(x.name);return!s.has(k)&&s.add(k)})}
  l=l.filter(x=>!S.hid[x.id]);const o=ord[c.id];if(o){l=[...l];l.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9))}
- chans=l;fi=0;renderList();$('#toast').style.display='none'}
+ chans=l;fi=0;listReady=true;renderList();if(!bg)$('#toast').style.display='none'}
 function renderCats(){
  $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('');
  $('#sets').innerHTML=`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
@@ -135,26 +141,26 @@ function hide(c){S.hid[c.id]=1;sv();loadCat()}
 /* playback: native player first, hls.js second, next link only on a hard error (no timers) */
 const V=$('#v');let tries=[],tk=0;
 async function play(c){
- cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},ci:cats[ci]?.id,genre,si});
+ cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},ci:cats[ci]?.id||LS('last')?.ci,genre:cats.length?genre:(LS('last')?.genre||''),si});
  rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c)},...rec.filter(x=>x.id!=c.id)].slice(0,12);LS('rec',rec);
- vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);
+ clearTimeout(wd);tries=[];vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);
  let ss=[];try{ss=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){$('#ne').textContent='Addon request failed'}
  if(cur!==c)return;
  tries=ss.flatMap(s=>{const hd=s.behaviorHints?.proxyHeaders?.request,hl=!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)&&window.Hls&&Hls.isSupported();
   return hd&&hl?[{s,m:'hls'},{s,m:'native'}]:hl?[{s,m:'native'},{s,m:'hls'}]:[{s,m:'native'}]});
  sti=0;if(tries.length)start();else{if(!$('#ne').textContent)$('#ne').textContent='Addon returned no stream links';vis('#nosig',1)}}
 function start(){
- const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{},my=++tk;
+ clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{},my=++tk;
  if(hls){hls.destroy();hls=null}V.removeAttribute('src');
  if(m=='hls'){hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
   hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&my==tk)fail('hls: '+d.details)})}
  else V.src=s.url;
- V.play().catch(()=>{})}
-function fail(why){$('#ne').textContent=why;
+ V.play().catch(()=>{});if(S.to)wd=setTimeout(()=>fail('timed out'),S.to*1000)}
+function fail(why){if(!tries.length)return;$('#ne').textContent=why;
  if(sti+1<tries.length){sti++;start()}else{if(hls){hls.destroy();hls=null}V.removeAttribute('src');vis('#nosig',1)}}
-V.onplaying=()=>vis('#nosig',0);
+V.onplaying=()=>{vis('#nosig',0);clearTimeout(wd);if(!played){played=1;setTimeout(()=>{if(!listReady)loadCat(true)},2500)}};
 V.onerror=()=>{if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
-function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0){const c=byNum[num(cur)+d];return c&&play(c)}if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
+function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0)return needAll().then(()=>{const c=byNum[num(cur)+d];c&&play(c)});if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
 /* EPG */
 async function nowNext(c){
  let p=[];
@@ -182,26 +188,30 @@ function showInfo(c){
  draw({t:L[0],s:t0,e:t0+H},{t:L[1],s:t0+H,e:t0+2*H});
  clearTimeout(it);it=setTimeout(()=>b.classList.remove('on'),7000);
  nowNext(c).then(r=>{if(cur?.id!=c.id||!r.now)return;draw(r.now,r.next||{t:L[1],s:r.now.e,e:r.now.e+H})})}
-/* quality / audio / size */
-function openQP(){vis('#info',0);vis('#rec',0);vis('#qp',1);qi=0;drawQP();clearInterval(openQP.t);openQP.t=setInterval(()=>open('#qp')?drawQP():clearInterval(openQP.t),1500)}
-function drawQP(){const L=hls?.levels||[],A=hls?.audioTracks||[];
- let q=`${V.videoWidth||'?'} × ${V.videoHeight||'?'}`;
- if(hls){const l=L[hls.currentLevel<0?hls.loadLevel:hls.currentLevel];q=(hls.autoLevelEnabled?'Auto · ':'')+(l?`${l.width} × ${l.height} · ${(l.bitrate/1e6).toFixed(2)} Mbps`:'')}
- const a=A[hls?.audioTrack];
- $('#qp').innerHTML=[['Quality',q],['Language',a?`${a.name||a.lang} · Stereo`:'Default'],['Display Size',MODES[mi][0]]].map((x,i)=>`<div class="qc${i==qi?' f':''}" data-i="${i}"><small>${x[0]}</small><br>${esc(x[1])}</div>`).join('')}
-function qAct(i){qi=i;
- if(i==0&&hls?.levels.length)hls.currentLevel=hls.autoLevelEnabled?0:(hls.currentLevel+1>=hls.levels.length?-1:hls.currentLevel+1);
- else if(i==1&&hls?.audioTracks.length>1)hls.audioTrack=(hls.audioTrack+1)%hls.audioTracks.length;
- else if(i==2){mi=(mi+1)%3;V.style.objectFit=MODES[mi][1]}
- setTimeout(drawQP,200)}
-$('#qp').onclick=e=>{const c=e.target.closest('.qc');c?qAct(+c.dataset.i):vis('#qp',0)};
+/* quality / language / display size (popup lists) */
+const DISP=['Normal','Full','Zoom','Zoom - 2.35:1'],ICO=['<path d="M3 7h12v10H3zM15 10l6-3v10l-6-3z"/>','<path d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>','<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M8 10h8v4H8z"/>'];let qo=[],qj=0;
+const aName=(a,k)=>{let n=a.name;if(!n&&a.lang){try{n=new Intl.DisplayNames(['en'],{type:'language'}).of(a.lang)}catch(e){n=a.lang}}return(n||'Track '+(k+1))+' Stereo'};
+function setDisp(k){mi=k;V.style.objectFit=['contain','fill','cover','contain'][k];V.style.transform=k==3?'scale(1.32)':''}
+function qOpts(i){
+ if(i==2)return{o:DISP.map((t,k)=>({t,sel:k==mi,f:()=>setDisp(k)})),v:DISP[mi]};
+ if(i==1){const o=(hls?.audioTracks||[]).map((a,k)=>({t:aName(a,k),sel:k==hls.audioTrack,f:()=>{hls.audioTrack=k}}));return{o:o.length?o:[{t:'Default',sel:true,f:()=>{}}],v:o.find(x=>x.sel)?.t||'Default'}}
+ const L=hls?.levels||[],auto=!hls||hls.autoLevelEnabled;
+ const o=[{t:'Auto',sel:auto,f:()=>{if(hls)hls.currentLevel=-1}},...L.map((l,k)=>({t:`${l.height||'?'}p`,sel:!auto&&hls.currentLevel==k,f:()=>{hls.currentLevel=k}})).sort((x,y)=>parseInt(y.t)-parseInt(x.t))];
+ return{o,v:auto?'Auto':(o.find(x=>x.sel)?.t||'Auto')}}
+function openQP(){vis('#info',0);vis('#rec',0);vis('#qm',0);vis('#qp',1);qi=0;drawQP();clearInterval(openQP.t);openQP.t=setInterval(()=>open('#qp')&&!open('#qm')?drawQP():0,1500)}
+function drawQP(){$('#qp').innerHTML=['Quality','Language','Display Size'].map((x,i)=>`<div class="qc${i==qi?' f':''}" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${ICO[i]}</svg><div><small>${x}</small><br>${esc(qOpts(i).v)}</div></div>`).join('')}
+function openQM(i){qi=i;qo=qOpts(i).o;qj=Math.max(0,qo.findIndex(x=>x.sel));drawQM();vis('#qm',1);drawQP()}
+function drawQM(){$('#qm').innerHTML=qo.map((x,k)=>`<div class="qo${x.sel?' sel':''}${k==qj?' f':''}" data-k="${k}"><b></b>${esc(x.t)}</div>`).join('');$('#qm .f')?.scrollIntoView({block:'nearest'})}
+function qPick(k){const x=qo[k];if(!x)return;x.f();vis('#qm',0);setTimeout(drawQP,250)}
+$('#qp').onclick=e=>{const c=e.target.closest('.qc');c?openQM(+c.dataset.i):vis('#qp',0)};
+$('#qm').onclick=e=>{const o=e.target.closest('.qo');o&&qPick(+o.dataset.k)};
 /* numpad */
 const PK=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
-function openPad(){vis('#pad',1);pk=0;drawPad();bdg()}
+function openPad(){needAll();vis('#pad',1);pk=0;drawPad();bdg()}
 function drawPad(){$('#pad').innerHTML=`<small style="color:#8a8f9c;font-size:3vh">Channel number</small><div class="g">${PK.map((k,i)=>`<div class="k${i==pk?' f':''}" data-i="${i}">${k}</div>`).join('')}</div><div class="k${pk==12?' f':''}" data-i="12" style="margin-top:1.4vh;font-size:3.2vh;padding:1.4vh">Auto OK: ${S.aok?'ON':'OFF'}</div>`}
 function bdg(){const c=byNum[+buf],e=$('#bdg');e.classList.toggle('on',open('#pad')||!!buf);e.innerHTML=`<b>${buf||'---'}</b><span style="font-size:3vh">${c?esc(c.name):''}</span>${c?`<img src="${im(c)}" onerror="this.style.visibility='hidden'">`:''}`}
-function digit(d){buf+=d;bdg();clearTimeout(bt);if(S.aok)bt=setTimeout(tune,2000)}
-function tune(){clearTimeout(bt);const c=byNum[+buf];buf='';vis('#pad',0);vis('#bdg',0);c?play(c):toast('Channel not found')}
+function digit(d){needAll();buf+=d;bdg();clearTimeout(bt);if(S.aok)bt=setTimeout(tune,2000)}
+async function tune(){clearTimeout(bt);const n=+buf;buf='';vis('#pad',0);vis('#bdg',0);await needAll();const c=byNum[n];c?play(c):toast('Channel not found')}
 function padPress(i){if(i==12){S.aok=!S.aok;sv();return drawPad()}const k=PK[i];k=='OK'?tune():k=='⌫'?(buf=buf.slice(0,-1),bdg()):digit(k)}
 $('#pad').onclick=e=>{const k=e.target.closest('.k');k&&(pk=+k.dataset.i,padPress(pk),drawPad())};
 /* recent */
@@ -232,7 +242,7 @@ function saveMove(){ord[cats[ci].id]=chans.map(x=>x.id);LS('ord',ord);mv=-1;rend
 function back(){
  if(D)return closeD();if(open('#set'))return $('#sx').click();
  if(open('#pad')){vis('#pad',0);buf='';return bdg()}
- if(open('#qp'))return vis('#qp',0);if(open('#rec'))return vis('#rec',0);
+ if(open('#qm'))return vis('#qm',0);if(open('#qp'))return vis('#qp',0);if(open('#rec'))return vis('#rec',0);
  if(mv>=0){mv=-1;return loadCat()}
  if(open('#guide'))return cur?setG(false):exitApp();
  if(Date.now()-lastB<3000){lastB=0;setG(true)}else{lastB=Date.now();toast('Press back again to open TV Guide')}}
@@ -248,7 +258,8 @@ document.onkeydown=e=>{
  if(t=='INPUT'||t=='SELECT'){if(k=='Escape'||dn){e.target.blur();pane='list';mark()}return}
  e.preventDefault();if(bk)return back();
  if(open('#pad')){if(/^\d$/.test(k))digit(k);else if(en)padPress(pk);else{pk=Math.max(0,Math.min(12,pk+(dn?3:up?-3:rt?1:lf?-1:0)));if(pk==12&&!dn)pk=11;drawPad()}return}
- if(open('#qp')){if(lf||rt)qi=Math.max(0,Math.min(2,qi+(rt?1:-1)));else if(en)qAct(qi);else if(up||dn)vis('#qp',0);drawQP();return}
+ if(open('#qm')){if(up||dn)qj=Math.max(0,Math.min(qo.length-1,qj+(dn?1:-1)));else if(en)qPick(qj);drawQM();return}
+ if(open('#qp')){if(lf||rt)qi=Math.max(0,Math.min(2,qi+(rt?1:-1)));else if(en)openQM(qi);else if(up||dn)vis('#qp',0);drawQP();return}
  if(open('#rec')){if(lf||rt)qi=Math.max(0,Math.min(rec.length-1,qi+(rt?1:-1)));else if(en)play(rec[qi]);else vis('#rec',0);drawRec();return}
  if(/^\d$/.test(k)){digit(k);return}
  if(!open('#guide')){
@@ -264,7 +275,9 @@ document.onkeydown=e=>{
  else if((k=='f'||k=='*')&&pane=='list'&&chans[fi])toggleFav(chans[fi]);
  mark()};
 (async()=>{
- applyFs();const ok=await loadServer();loadXml();const l=LS('last');
- if(ok&&S.auto&&l&&l.si==si){const x=cats.findIndex(c=>c.id==l.ci);if(x>=0){ci=cf=x;genre=l.genre||'';renderCats()}play(l.c);await loadCat()}
- else if(ok){await loadCat();setG(true)}})();
+ applyFs();const l=LS('last'),auto=S.auto&&l&&servers[si]&&l.si==si;
+ if(auto)play(l.c);
+ const ok=await loadServer();loadXml();
+ if(ok&&auto){const x=cats.findIndex(c=>c.id==l.ci);if(x>=0){ci=cf=x;genre=l.genre||'';renderCats()}}
+ else if(ok)setG(true)})();
 </script></body></html>
