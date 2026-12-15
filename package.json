@@ -1,2 +1,1 @@
-{"name":"live-tv-app","version":"1.2.0","private":true,
-"dependencies":{"@capacitor/android":"^6.1.2","@capacitor/app":"^6.0.2","@capacitor/cli":"^6.1.2","@capacitor/core":"^6.1.2"}}
+{"appId":"com.livetv.app","appName":"Live TV","webDir":"www","android":{"allowMixedContent":true},"server":{"androidScheme":"http","cleartext":true},"plugins":{"CapacitorHttp":{"enabled":true}}}
