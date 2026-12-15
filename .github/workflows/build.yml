@@ -55,4 +55,3 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           files: LiveTV.apk
-          
