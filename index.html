@@ -5,89 +5,134 @@
 :root{--bg:#0f1218;--p:#171b24;--m:#8a8f9c;--a:#1f86e0}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#000;color:#f2f2f2;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
-video{position:fixed;inset:0;width:100%;height:100%;background:#000}
+#v{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+body.g #v{left:62%;top:0;width:38%;height:40vh}
 button,input,select{background:#0b0d12;color:#fff;border:1px solid #333;border-radius:10px;padding:9px 13px;font:inherit}
-#guide{position:fixed;inset:0;background:var(--bg);display:none;grid-template:auto 1fr/230px 1fr}
+#guide{position:fixed;left:0;top:0;bottom:0;width:62%;background:var(--bg);display:none;grid-template:auto 1fr/200px 1fr;zoom:var(--z,1)}
 #guide.on{display:grid}
 header{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--p)}
-header b{font-size:20px}header input{flex:1;min-width:0;border-radius:22px}
+header b{font-size:20px}header input{flex:1;min-width:0;border-radius:22px}#clk{color:#ddd}
 #cnt{padding:12px 16px;color:var(--m);border-bottom:1px solid #222}
 #cats{overflow:auto;border-right:1px solid #222}
-.c{padding:14px 18px;color:var(--m);font-size:18px}
-.c.sel{color:#fff}.c.f,.r.f{background:#3a3f4b;color:#fff}
+.c{padding:13px 18px;color:var(--m);font-size:18px}.c.sel{color:#fff}
+.c.f,.r.f,.o.f,.qc.f,.k.f,.rc.f{background:#3a3f4b;color:#fff;outline:2px solid var(--a)}
 #list{overflow:auto}
-.r{display:flex;align-items:center;gap:14px;padding:10px 16px;font-size:19px;border-bottom:1px solid #1b1f28}
-.r .n{color:var(--m);width:42px}
-.r img{width:46px;height:46px;object-fit:contain;background:#262b36;border-radius:6px}
-.r .s{margin-left:auto;color:#5a5a50;font-size:26px;padding:0 6px}.r .s.on{color:#fc3}
+.r{display:flex;align-items:center;gap:12px;padding:9px 14px;font-size:18px;border-bottom:1px solid #1b1f28}
+.r .n{color:var(--m);width:38px}.r>span:nth-child(3){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r img,.rc img{width:44px;height:44px;object-fit:contain;background:#262b36;border-radius:6px}
+.r .s{color:#5a5a50;font-size:24px;padding:0 6px}.r .s.on{color:#fc3}.r.mv{background:#1f4d7a}
 #info{position:fixed;left:10px;right:10px;bottom:10px;background:#101216ee;border:1px solid #2a2d35;border-radius:16px;padding:12px 16px;display:none}
 #info.on{display:block}
-#info .h{display:flex;align-items:center;gap:14px;font-size:22px}#info .h img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}
-#info .h span{margin-left:auto}
+#info .h{display:flex;align-items:center;gap:14px;font-size:22px}#info .h img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}#info .h span{margin-left:auto}
 .l{display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 10px;background:#1a2030;border-radius:10px}
 .l i{font-style:normal;background:var(--a);border-radius:6px;padding:3px 10px;font-size:14px}.l i.x{background:#555b68}
 .l span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l u{width:25%;height:5px;background:#26304a;border-radius:3px;overflow:hidden}.l u s{display:block;height:100%;background:var(--a)}
 .l em{font-style:normal;color:#ddd;font-size:15px}
 .ft{display:flex;gap:8px;margin-top:8px;color:var(--m);font-size:14px;align-items:center}.ft button{padding:6px 12px}
-#num{position:fixed;top:20px;right:30px;font-size:56px;display:none;text-shadow:0 0 8px #000}
+.kb{border:1px solid #888;border-radius:6px;padding:2px 8px;color:#fff}
+#qp{position:fixed;left:10px;right:10px;bottom:150px;display:none;gap:10px}#qp.on{display:flex}
+.qc{flex:1;background:#101216ee;border:1px solid #2a2d35;border-radius:12px;padding:10px 14px}.qc small{color:var(--m)}
+#rec{position:fixed;left:10px;right:10px;bottom:10px;background:#101216ee;border-radius:14px;padding:10px;display:none;gap:10px;overflow-x:auto}#rec.on{display:flex}
+.rc{min-width:84px;text-align:center;font-size:12px;padding:6px;border-radius:10px}.rc img{width:56px;height:56px}
+#pad{position:fixed;right:14px;top:80px;width:230px;background:#101216f2;border-radius:14px;padding:12px;display:none}#pad.on{display:block}
+#pad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.k{background:#242a36;border-radius:8px;padding:10px 0;text-align:center;font-size:20px}
+#bdg{position:fixed;right:14px;top:14px;min-width:200px;background:#101216f2;border-radius:12px;padding:10px 14px;font-size:22px;display:none;align-items:center;gap:10px}#bdg.on{display:flex}#bdg img{width:34px;height:34px;object-fit:contain;margin-left:auto}
+#nosig{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:26px;color:#ccc;pointer-events:none}#nosig.on{display:flex}
+#nosig i{width:120px;height:80px;border:10px solid #fff;border-radius:14px;display:block}
 #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:20px;display:none;z-index:9}
-#set{position:fixed;inset:0;background:#000d;display:none;z-index:5;align-items:center;justify-content:center}
-#set.on{display:flex}
-#set>div{background:var(--p);padding:20px;border-radius:16px;width:min(520px,94%);max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#dlg,#set{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on{display:flex}
+#dlg>div,#set>div{background:#0c0e12;border:1px solid #2a2d35;padding:18px;border-radius:16px;width:min(560px,94%);max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#dlg h3,#set h3{color:var(--m);font-weight:normal;margin-bottom:6px}
+.o{padding:14px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-size:19px}.o em{font-style:normal;color:var(--m)}
+.tg{width:42px;height:22px;border-radius:11px;background:#444;position:relative}.tg.on{background:var(--a)}
+.tg:after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}.tg.on:after{left:22px}
 #sv div{display:flex;gap:8px;margin-bottom:6px}#sv button:first-child{flex:1;text-align:left}
 button:focus,input:focus,select:focus{outline:2px solid var(--a)}
-@media(max-width:700px){#guide{grid-template:auto auto 1fr/1fr}header{grid-column:1}header b{display:none}
-#cats{display:flex;overflow-x:auto;border:0;grid-row:2}.c{white-space:nowrap;padding:10px 14px}#cnt{display:none}#list{grid-row:3}}
+@media(max-width:700px){#guide{width:100%;top:40vh;grid-template:auto auto 1fr/1fr}body.g #v{left:0;width:100%;height:40vh}
+header{grid-column:1}header b{display:none}#cats{display:flex;overflow-x:auto;border:0;grid-row:2}.c{white-space:nowrap;padding:10px 14px}#cnt{display:none}#list{grid-row:3}
+#qp{flex-direction:column;bottom:170px}#pad{top:auto;bottom:10px}}
 </style></head><body>
 <video id="v" autoplay playsinline></video>
-<div id="guide"><header><b>TV Guide</b><input id="q" placeholder="Search channels"><select id="gen"></select><button id="x">✕</button></header>
+<div id="guide"><header><b>TV Guide</b><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select><button id="x">✕</button></header>
 <div><div id="cnt"></div><div id="cats"></div></div><div id="list"></div></div>
-<div id="info"></div><div id="num"></div><div id="toast"></div>
-<div id="set"><div><h3>Settings</h3><div id="sv"></div>
+<div id="nosig"><i></i>No Signal</div><div id="qp"></div><div id="rec"></div><div id="info"></div>
+<div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
+<div id="set"><div><h3>Servers</h3><div id="sv"></div>
 <input id="nn" placeholder="Server name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL"><button id="add">Add server</button>
 <input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
 <script>
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const pad=n=>String(n).padStart(3,'0'),esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-let servers=LS('servers')||[],si=LS('si')||0,man,cats=[],ci=1,cf=1,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt;
-const base=()=>servers[si].url.replace(/\/manifest\.json.*$/,''),j=async u=>(await fetch(u)).json();
+const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd)$/,'').trim();
+const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{}},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]],MODES=[['Normal','contain'],['Zoom','cover'],['Stretch','fill']];
+let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},rec=LS('rec')||[];
+let hls,streams=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,ts=0;
+const base=()=>servers[si].url.replace(/\/manifest\.json.*$/,''),j=async u=>(await fetch(u)).json(),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',on);
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2500)}
+function applyFs(){$('#guide').style.setProperty('--z',FS[S.fs][1])}
+function setG(on){vis('#guide',on);document.body.classList.toggle('g',on);if(on){vis('#info',0);pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}}
+/* dialogs */
+function dlg(title,items,keep,i=0){D={title,items,keep,i};drawD()}
+function drawD(){const e=$('#dlg');e.classList.add('on');e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+function closeD(){D=null;vis('#dlg',0)}
+function pickD(i){const x=D.items[i];if(!x)return;D.i=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
+$('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
+function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];sv();k=='auto'&&toast('Auto Start: '+(S.auto?'ON':'OFF'));f&&f();settings(D?D.i:0)}});
+ dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:servers[si]?.name||'None',f:serverMenu},{t:'Hide Categories',f:hideCats},
+ t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'Add / remove servers & EPG',f:openSet},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.1',v:'Stremio live TV player'}])}],true,i)}
+function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'Add / remove servers',f:openSet}])}
+function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;S.hc[c.id]=this.on;if(!this.on)delete S.hc[c.id];sv();buildCats()}})),true)}
+/* data */
+function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
 async function loadServer(){
  if(!servers.length){openSet();return false}
- try{man=await j(base()+'/manifest.json')}catch(e){toast('Manifest load nahi hua');return false}
- cats=[{id:'__fav',name:'★ Favourites'},...(man.catalogs||[]).filter(c=>c.type==='tv')];
- ci=cf=cats.length>1?1:0;genre='';renderCats();await loadCat();return true}
+ try{man=await j(base()+'/manifest.json')}catch(e){toast('Could not load the manifest');return false}
+ catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';buildCats();await loadCat();return true}
+const cu=(c,g,q)=>{const x=[];g&&x.push('genre='+encodeURIComponent(g));q&&x.push('search='+encodeURIComponent(q));return `${base()}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`};
+const getM=async(c,g,q)=>{try{return(await j(cu(c,g,q))).metas||[]}catch(e){return[]}};
 async function loadCat(){
- const c=cats[ci],q=$('#q').value.trim();
- if(c.id==='__fav')chans=Object.values(favs).filter(x=>x.name.toLowerCase().includes(q.toLowerCase()));
- else{const x=[];if(genre)x.push('genre='+encodeURIComponent(genre));if(q)x.push('search='+encodeURIComponent(q));
-  try{chans=(await j(`${base()}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`)).metas||[]}catch(e){chans=[];toast('Channels load nahi hue')}}
- fi=0;renderList()}
+ const c=cats[ci],q=$('#q').value.trim();let l;toast('Loading…');
+ if(c.id=='__fav')l=Object.values(favs).filter(x=>x.name.toLowerCase().includes(q.toLowerCase()));
+ else if(c.id=='__all'||(S.gs&&q))l=(await Promise.all(catalogs.filter(x=>!S.hc[x.id]).map(x=>getM(x,'',q)))).flat();
+ else l=await getM(c,genre,q);
+ if(S.cl){const s=new Set;l=l.filter(x=>{const k=nm(x.name);return!s.has(k)&&s.add(k)})}
+ l=l.filter(x=>!S.hid[x.id]);const o=ord[c.id];if(o)l.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9));
+ chans=l;fi=0;renderList();$('#toast').style.display='none'}
 function renderCats(){
  $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('')+`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
  const g=cats[ci]?.extra?.find(x=>x.name=='genre')?.options||[];
  $('#gen').innerHTML='<option value="">All</option>'+g.map(o=>`<option>${esc(o)}</option>`).join('');$('#gen').style.display=g.length?'':'none';$('#gen').value=genre;mark()}
 function renderList(){
- $('#cnt').textContent=`${chans.length} Channels`;
- $('#list').innerHTML=chans.map((c,i)=>`<div class="r" data-i="${i}"><span class="n">${pad(i+1)}</span><img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'"><span>${esc(c.name)}</span><span class="s${favs[c.id]?' on':''}" data-s="${i}">${favs[c.id]?'★':'☆'}</span></div>`).join('');mark()}
+ $('#cnt').textContent=`NOW / ${chans.length} Channels`;
+ $('#list').innerHTML=chans.map((c,i)=>`<div class="r${i==mv?' mv':''}" data-i="${i}"><span class="n">${pad(i+1)}</span><img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'"><span>${esc(c.name)}</span><span class="s${favs[c.id]?' on':''}" data-s="${i}">${favs[c.id]?'★':'☆'}</span></div>`).join('');mark()}
 function mark(){document.querySelectorAll('.f').forEach(e=>e.classList.remove('f'));
- const e=(pane=='list'?$('#list').children[fi]:$('#cats').children[cf]);if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}}
-function selCat(i){if(i>=cats.length)return openSet();ci=cf=i;genre='';pane='list';renderCats();loadCat()}
-function toggleFav(c){if(favs[c.id])delete favs[c.id];else favs[c.id]={id:c.id,name:c.name,logo:c.logo||c.poster};LS('favs',favs);cats[ci].id=='__fav'?loadCat():renderList()}
+ const e=pane=='list'?$('#list').children[fi]:$('#cats').children[cf];if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function selCat(i){if(i>=cats.length)return settings();ci=cf=i;genre='';pane='list';renderCats();loadCat()}
+function toggleFav(c){if(favs[c.id]){delete favs[c.id];toast('Removed from Favourites')}else{favs[c.id]={id:c.id,name:c.name,logo:c.logo||c.poster};toast('Added to Favourites')}LS('favs',favs);cats[ci].id=='__fav'?loadCat():renderList()}
+function chMenu(i){const c=chans[i];if(!c)return;fi=i;
+ dlg(c.name,[{t:'Hide',f:()=>{if(S.hid.__dna)return hide(c);const t={t:"Don't ask again",on:false,keep:1,f(){t.on=!t.on}};
+   dlg('Hide Channel',[{t:'Yes, hide this channel',f:()=>{if(t.on){S.hid.__dna=1;sv()}hide(c)}},{t:'No',f:()=>{}},t])}},
+  {t:favs[c.id]?'Remove Favourite':'Add Favourite',f:()=>toggleFav(c)},{t:'Move',f:()=>{mv=i;renderList();toast('Use Up/Down, then OK to save')}}])}
+function hide(c){S.hid[c.id]=1;sv();loadCat()}
+/* playback */
 async function play(c){
- cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster},ci:cats[ci]?.id,genre,si});showInfo(c);
+ cur=c;LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster},ci:cats[ci]?.id,genre,si});
+ rec=[{id:c.id,name:c.name,logo:c.logo||c.poster},...rec.filter(x=>x.id!=c.id)].slice(0,12);LS('rec',rec);
+ vis('#nosig',0);showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);
  try{streams=((await j(`${base()}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){streams=[]}
- sti=0;if(!streams.length)return toast('Stream nahi mila');start();$('#guide').classList.remove('on')}
+ sti=0;streams.length?start():vis('#nosig',1)}
 function start(){
  const v=$('#v'),s=streams[sti],h=s.behaviorHints?.proxyHeaders?.request||{};if(hls){hls.destroy();hls=null}
  if(window.Hls&&Hls.isSupported()&&!/\.mp4(\?|$)/i.test(s.url)){
   hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
   hls.loadSource(s.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(e,d)=>d.fatal&&nextStream())}else v.src=s.url;
  v.play().catch(()=>{})}
-function nextStream(){if(sti+1<streams.length){sti++;start();toast(`Stream ${sti+1}/${streams.length}`)}else toast('Stream chal nahi raha')}
+$('#v').onplaying=()=>vis('#nosig',0);
+function nextStream(){if(sti+1<streams.length){sti++;start();toast(`Stream ${sti+1} of ${streams.length}`)}else vis('#nosig',1)}
 function step(d){if(!chans.length)return;const i=chans.findIndex(x=>x.id==cur?.id);play(chans[(i+d+chans.length)%chans.length])}
+/* EPG */
 async function nowNext(c){
  let p=[];
  try{const m=(await j(`${base()}/meta/tv/${encodeURIComponent(c.id)}.json`)).meta||{};
@@ -96,56 +141,95 @@ async function nowNext(c){
  p.sort((a,b)=>a.s-b.s);p.forEach((x,i)=>x.e=x.e||p[i+1]?.s||x.s+36e5);
  const n=Date.now(),i=p.findIndex(x=>x.s<=n&&n<x.e);return i<0?{}:{now:p[i],next:p[i+1]}}
 const xt=s=>{const m=(s||'').match(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\s*([+-]\d\d)(\d\d)?/);return m?Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7]}:${m[8]||'00'}`):0};
-const nm=n=>n.toLowerCase().replace(/\s*(hd|sd)$/,'').trim();
 const xmlFor=n=>{const k=Object.keys(xmltv.ch).find(k=>xmltv.ch[k].some(x=>nm(x)==nm(n)));return k?xmltv.pr[k]:[]};
 async function loadXml(){const u=LS('epg');if(!u)return;
  try{const r=await fetch(u),b=/\.gz(\?|$)/.test(u)?r.body.pipeThrough(new DecompressionStream('gzip')):r.body;
   const d=new DOMParser().parseFromString(await new Response(b).text(),'text/xml');xmltv={ch:{},pr:{}};
   d.querySelectorAll('channel').forEach(e=>xmltv.ch[e.getAttribute('id')]=[...e.querySelectorAll('display-name')].map(n=>n.textContent));
   d.querySelectorAll('programme').forEach(e=>{const k=e.getAttribute('channel');(xmltv.pr[k]=xmltv.pr[k]||[]).push({t:e.querySelector('title')?.textContent,s:xt(e.getAttribute('start')),e:xt(e.getAttribute('stop'))})})}
- catch(e){toast('EPG load nahi hua')}}
-async function showInfo(c){
- const b=$('#info'),d=new Date(),i=chans.findIndex(x=>x.id==c.id);b.classList.add('on');
+ catch(e){toast('Could not load the EPG')}}
+function showInfo(c){
+ const b=$('#info'),d=new Date(),i=chans.findIndex(x=>x.id==c.id),H=36e5,t0=Math.floor(Date.now()/H)*H;
+ b.classList.add('on');vis('#rec',0);
+ const row=(l,x,k)=>`<div class="l"><i class="${k}">${l}</i><span>${esc(x.t)}</span>${k?'':`<u><s style="width:${Math.max(0,Math.min(100,(Date.now()-x.s)/(x.e-x.s)*100))}%"></s></u>`}<em>${tm(x.s)} - ${tm(x.e)}</em></div>`;
+ const draw=(n,x)=>{$('#np').innerHTML=row('NOW',n,'')+row('NEXT',x,'x')};
  b.innerHTML=`<div class="h"><img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'"><b>${i<0?'':pad(i+1)+' '}${esc(c.name)}</b><span>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${tm(d)}</span></div><div id="np"></div>
- <div class="ft"><button onclick="step(-1)">▲</button><button onclick="step(1)">▼</button><button onclick="nextStream()">Stream ⟳</button><span style="flex:1"></span><button onclick="openGuide()">‹ TV Guide</button></div>`;
+ <div class="ft"><span class="kb">OK</span>Long press for HD &amp; Audio<button onclick="openQP()">HD</button><span style="flex:1"></span><button onclick="openPad()">⌗ Numberpad ›</button><button onclick="setG(true)">‹ TV Guide</button></div>`;
+ draw({t:'Live Program',s:t0,e:t0+H},{t:'Up Next',s:t0+H,e:t0+2*H});
  clearTimeout(it);it=setTimeout(()=>b.classList.remove('on'),7000);
- const {now,next}=await nowNext(c);if(cur?.id!=c.id)return;
- const row=(l,x,k)=>`<div class="l"><i class="${k}">${l}</i><span>${esc(x.t)}</span>${k?'':`<u><s style="width:${Math.min(100,(Date.now()-x.s)/(x.e-x.s)*100)}%"></s></u>`}<em>${tm(x.s)} - ${tm(x.e)}</em></div>`;
- $('#np').innerHTML=now?row('NOW',now,'')+(next?row('NEXT',next,'x'):''):'<div class="l"><span>EPG available nahi</span></div>'}
-function openGuide(){$('#guide').classList.add('on');pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}
-function openSet(){$('#set').classList.add('on');renderSet();$('#ep').value=LS('epg')||'';$('#sv').querySelector('button')?.focus()}
+ nowNext(c).then(r=>{if(cur?.id!=c.id||!r.now)return;draw(r.now,r.next||{t:'Up Next',s:r.now.e,e:r.now.e+H})})}
+/* quality / audio / size panel */
+function openQP(){vis('#qp',1);qi=0;drawQP();clearTimeout(openQP.t);openQP.t=setInterval(()=>open('#qp')?drawQP():clearInterval(openQP.t),1500)}
+function drawQP(){const v=$('#v'),L=hls?.levels||[],A=hls?.audioTracks||[];
+ let q=`${v.videoWidth||'?'} × ${v.videoHeight||'?'}`;
+ if(hls){const l=L[hls.currentLevel<0?hls.loadLevel:hls.currentLevel];q=(hls.autoLevelEnabled?'Auto · ':'')+(l?`${l.width} × ${l.height} · ${(l.bitrate/1e6).toFixed(2)} Mbps`:'')}
+ const a=A[hls?.audioTrack];
+ $('#qp').innerHTML=[['Quality',q],['Language',a?`${a.name||a.lang} · Stereo`:'Default'],['Display Size',MODES[mi][0]]].map((x,i)=>`<div class="qc${i==qi?' f':''}" data-i="${i}"><small>${x[0]}</small><br>${esc(x[1])}</div>`).join('')}
+function qAct(i){qi=i;
+ if(i==0&&hls?.levels.length)hls.currentLevel=hls.autoLevelEnabled?0:(hls.currentLevel+1>=hls.levels.length?-1:hls.currentLevel+1);
+ else if(i==1&&hls?.audioTracks.length>1)hls.audioTrack=(hls.audioTrack+1)%hls.audioTracks.length;
+ else if(i==2){mi=(mi+1)%3;$('#v').style.objectFit=MODES[mi][1]}
+ setTimeout(drawQP,200)}
+$('#qp').onclick=e=>{const c=e.target.closest('.qc');c&&qAct(+c.dataset.i)};
+/* numpad */
+const PK=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
+function openPad(){vis('#pad',1);pk=0;drawPad();bdg()}
+function drawPad(){$('#pad').innerHTML=`<small style="color:#8a8f9c">Channel number</small><div class="g">${PK.map((k,i)=>`<div class="k${i==pk?' f':''}" data-i="${i}">${k}</div>`).join('')}</div><div class="k${pk==12?' f':''}" data-i="12" style="margin-top:8px;font-size:14px;padding:8px">Auto OK: ${S.aok?'ON':'OFF'}</div>`}
+function bdg(){const c=chans[+buf-1],e=$('#bdg');e.classList.toggle('on',open('#pad')||!!buf);e.innerHTML=`<b>${buf||'---'}</b><span style="font-size:14px">${c?esc(c.name):''}</span>${c?`<img src="${esc(c.logo||c.poster)}" onerror="this.style.visibility='hidden'">`:''}`}
+function digit(d){buf+=d;bdg();clearTimeout(bt);if(S.aok)bt=setTimeout(tune,2000)}
+function tune(){clearTimeout(bt);const c=chans[+buf-1];buf='';vis('#pad',0);vis('#bdg',0);c?play(c):toast('Channel not found')}
+function padPress(i){if(i==12){S.aok=!S.aok;sv();return drawPad()}const k=PK[i];k=='OK'?tune():k=='⌫'?(buf=buf.slice(0,-1),bdg()):digit(k)}
+$('#pad').onclick=e=>{const k=e.target.closest('.k');k&&(pk=+k.dataset.i,padPress(pk),drawPad())};
+/* recent */
+function openRec(){if(!rec.length)return toast('No recent channels');vis('#info',0);vis('#rec',1);qi=0;drawRec()}
+function drawRec(){$('#rec').innerHTML=`<small style="color:#8a8f9c;align-self:center">Recently Watched</small>`+rec.map((c,i)=>`<div class="rc${i==qi?' f':''}" data-i="${i}"><img src="${esc(c.logo)}" onerror="this.style.visibility='hidden'"><br>${esc(c.name)}</div>`).join('');$('#rec .f')?.scrollIntoView({inline:'center',block:'nearest'})}
+$('#rec').onclick=e=>{const c=e.target.closest('.rc');c&&play(rec[+c.dataset.i])};
+/* servers */
+function openSet(){closeD();vis('#set',1);renderSet();$('#ep').value=LS('epg')||''}
 function renderSet(){$('#sv').innerHTML=servers.map((s,i)=>`<div><button onclick="pick(${i})">${i==si?'✓ ':''}${esc(s.name)}</button><button onclick="del(${i})">✕</button></div>`).join('')}
-async function pick(i){si=i;LS('si',i);renderSet();$('#set').classList.remove('on');if(await loadServer())openGuide()}
+async function pick(i){si=i;LS('si',i);closeD();vis('#set',0);if(await loadServer()){toast('Switched to '+servers[si].name);setG(true)}}
 function del(i){servers.splice(i,1);LS('servers',servers);si=0;LS('si',0);renderSet()}
 $('#add').onclick=()=>{const u=$('#nu').value.trim();if(!u)return;servers.push({name:$('#nn').value.trim()||'Server '+(servers.length+1),url:u});LS('servers',servers);$('#nn').value=$('#nu').value='';pick(servers.length-1)};
-$('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();$('#set').classList.remove('on')};
-$('#x').onclick=()=>$('#guide').classList.remove('on');
+$('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();vis('#set',0)};
+$('#x').onclick=()=>setG(false);
 $('#gen').onchange=e=>{genre=e.target.value;loadCat()};
 $('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(loadCat,400)};
 $('#cats').onclick=e=>{const c=e.target.closest('.c');c&&selCat(+c.dataset.i)};
-$('#list').onclick=e=>{const r=e.target.closest('.r');if(!r)return;const c=chans[+r.dataset.i];e.target.dataset.s!==undefined?toggleFav(c):play(c)};
+$('#list').onclick=e=>{const r=e.target.closest('.r');if(!r)return;const i=+r.dataset.i;e.target.dataset.s!==undefined?toggleFav(chans[i]):mv>=0?saveMove():play(chans[i])};
+$('#list').oncontextmenu=e=>{e.preventDefault();const r=e.target.closest('.r');r&&chMenu(+r.dataset.i)};
 $('#v').onclick=()=>cur&&showInfo(cur);
+$('#v').ontouchstart=e=>ts=e.touches[0].clientY;
+$('#v').ontouchend=e=>{const d=e.changedTouches[0].clientY-ts;if(Math.abs(d)>80&&!open('#guide'))step(d<0?1:-1)};
+function saveMove(){ord[cats[ci].id]=chans.map(x=>x.id);LS('ord',ord);mv=-1;renderList();toast('Order saved')}
+setInterval(()=>$('#clk').textContent=tm(Date.now()).toLowerCase(),3e4);$('#clk').textContent=tm(Date.now()).toLowerCase();
+/* keys */
+document.onkeyup=()=>lp=0;
 document.onkeydown=e=>{
- const k=e.key,t=e.target.tagName;
- if($('#set').classList.contains('on')){if(k=='Escape')$('#sx').click();return}
- if(t=='INPUT'||t=='SELECT'){if(k=='Escape'||k=='ArrowDown'){e.target.blur();pane='list';mark()}return}
- if(/^\d$/.test(k)){buf+=k;const n=$('#num');n.textContent=buf;n.style.display='block';clearTimeout(bt);
-  bt=setTimeout(()=>{const c=chans[+buf-1];buf='';n.style.display='none';c?play(c):toast('Channel nahi mila')},2000);return}
- const g=$('#guide').classList.contains('on');
- if(!g){
-  if(k=='ArrowUp')step(-1);else if(k=='ArrowDown')step(1);
-  else if(k=='Enter'){e.repeat?nextStream():cur&&showInfo(cur)}
-  else if(['ArrowLeft','Escape','Backspace','ContextMenu','m'].includes(k))openGuide();else return;
-  e.preventDefault();return}
- if(k=='ArrowDown'||k=='ArrowUp'){const d=k=='ArrowDown'?1:-1;
+ const k=e.key,t=e.target.tagName,dn=k=='ArrowDown',up=k=='ArrowUp',lf=k=='ArrowLeft',rt=k=='ArrowRight',en=k=='Enter',esc_=k=='Escape'||k=='Backspace';
+ if(D){if(dn||up)D.i=Math.max(0,Math.min(D.items.length-1,D.i+(dn?1:-1)));else if(en)pickD(D.i);else if(esc_)closeD();else return;if(D)drawD();e.preventDefault();return}
+ if(open('#set')){if(k=='Escape')$('#sx').click();return}
+ if(t=='INPUT'||t=='SELECT'){if(k=='Escape'||dn){e.target.blur();pane='list';mark()}return}
+ e.preventDefault();
+ if(open('#pad')){if(/^\d$/.test(k))digit(k);else if(esc_){vis('#pad',0);buf='';bdg()}else if(en)padPress(pk);else{pk=Math.max(0,Math.min(12,pk+(dn?3:up?-3:rt?1:lf?-1:0)));if(pk==12&&!dn)pk=11;drawPad()}return}
+ if(open('#qp')){if(lf||rt)qi=Math.max(0,Math.min(2,qi+(rt?1:-1)));else if(en)qAct(qi);else if(esc_||up||dn)vis('#qp',0);drawQP();return}
+ if(open('#rec')){if(lf||rt)qi=Math.max(0,Math.min(rec.length-1,qi+(rt?1:-1)));else if(en)play(rec[qi]);else vis('#rec',0);drawRec();return}
+ if(/^\d$/.test(k)){digit(k);return}
+ if(!open('#guide')){
+  if(up)step(-1);else if(dn)step(1);
+  else if(rt)openPad();
+  else if(lf){if(Date.now()-lastL<3000)setG(true);else{toast('Press ◄ again to open TV Guide');lastL=Date.now()}}
+  else if(en){if(e.repeat){if(!lp){lp=1;openQP()}}else if(open('#info'))openRec();else cur&&showInfo(cur)}
+  else if(esc_||k=='ContextMenu')setG(true);return}
+ if(mv>=0){if(up||dn){const n=mv+(dn?1:-1);if(n>=0&&n<chans.length){[chans[mv],chans[n]]=[chans[n],chans[mv]];mv=fi=n;renderList()}}else if(en)saveMove();else if(esc_){mv=-1;loadCat()}return}
+ if(up||dn){const d=dn?1:-1;
   if(pane=='list'){if(fi==0&&d<0)$('#q').focus();else fi=Math.max(0,Math.min(chans.length-1,fi+d))}else cf=Math.max(0,Math.min(cats.length,cf+d))}
- else if(k=='ArrowLeft')pane='cats';else if(k=='ArrowRight')pane='list';
- else if(k=='Enter'){pane=='list'?chans[fi]&&play(chans[fi]):selCat(cf)}
+ else if(lf)pane='cats';else if(rt)pane='list';
+ else if(en){if(pane=='list'){if(e.repeat){if(!lp){lp=1;chMenu(fi)}}else chans[fi]&&play(chans[fi])}else selCat(cf)}
  else if((k=='f'||k=='*')&&pane=='list'&&chans[fi])toggleFav(chans[fi]);
- else if((k=='Escape'||k=='Backspace')&&cur)$('#guide').classList.remove('on');else return;
- mark();e.preventDefault()};
+ else if(esc_&&cur)setG(false);
+ mark()};
 (async()=>{
- const ok=await loadServer();loadXml();const l=LS('last');
- if(ok&&l&&l.si==si){const x=cats.findIndex(c=>c.id==l.ci);if(x>0){ci=cf=x;genre=l.genre||'';renderCats();await loadCat()}play(l.c)}
- else if(ok)$('#guide').classList.add('on')})();
+ applyFs();const ok=await loadServer();loadXml();const l=LS('last');
+ if(ok&&S.auto&&l&&l.si==si){const x=cats.findIndex(c=>c.id==l.ci);if(x>=0){ci=cf=x;genre=l.genre||'';renderCats();await loadCat()}play(l.c)}
+ else if(ok)setG(true)})();
 </script></body></html>
