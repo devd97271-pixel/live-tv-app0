@@ -18,7 +18,7 @@ jobs:
         run: |
           cat > package.json <<'EOF'
           {"name":"live-tv-app","version":"1.2.0","private":true,
-          "dependencies":{"@capacitor/android":"^6.1.2","@capacitor/app":"^6.0.2","@capacitor/cli":"^6.1.2","@capacitor/core":"^6.1.2"}}
+          "dependencies":{"@capacitor/android":"^6.1.2","@capacitor/app":"^6.0.2","@capacitor/cli":"^6.1.2","@capacitor/clipboard":"^6.0.0","@capacitor/core":"^6.1.2"}}
           EOF
           cat > capacitor.config.json <<'EOF'
           {"appId":"com.livetv.app","appName":"Live TV","webDir":"www","android":{"allowMixedContent":true},"server":{"androidScheme":"http","cleartext":true},"plugins":{"CapacitorHttp":{"enabled":true}}}
@@ -32,7 +32,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#&\n<category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' $M
           sed -i 's#<application#<uses-feature android:name="android.software.leanback" android:required="false" />\n<uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n<application#' $M
-          sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
+          sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustPan"#' $M
       - name: Fullscreen immersive activity
         run: |
           cat > android/app/src/main/java/com/livetv/app/MainActivity.java <<'JAVA'
