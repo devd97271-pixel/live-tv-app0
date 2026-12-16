@@ -63,7 +63,7 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #dlg,#set,#nd{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on,#nd.on{display:flex}
 #dlg>div,#set>div,#nd>div{background:#0b0c0f;border:1px solid #2b2e36;padding:3vh;border-radius:3vh;width:62vw;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:1.2vh}
 #dlg h3,#set h3,#nd h3{color:#aab;font-weight:600;letter-spacing:.3vh;font-size:3.2vh;text-transform:uppercase;margin:1vh 2vh 2vh}
-.o{padding:0 3vh;height:12vh;border-radius:2vh;display:flex;justify-content:space-between;align-items:center;font-size:4.6vh}.o em{font-style:normal;color:var(--m);font-size:3.6vh}
+.o{flex:none;padding:0 3vh;height:12vh;border-radius:2vh;display:flex;justify-content:space-between;align-items:center;font-size:4.6vh}.o em{font-style:normal;color:var(--m);font-size:3.6vh}
 .tg{width:9vh;height:4.6vh;border-radius:3vh;background:#444;position:relative;flex:none}.tg.on{background:var(--a)}
 .tg:after{content:'';position:absolute;top:.5vh;left:.5vh;width:3.6vh;height:3.6vh;border-radius:50%;background:#fff}.tg.on:after{left:4.9vh}
 #dlg.side{justify-content:flex-end;align-items:stretch;background:#0009}
@@ -71,10 +71,11 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #dlg.side h3{font-size:5.6vh;color:#fff;text-transform:none;letter-spacing:0;margin:2vh 0 1vh;padding:0 0 2vh;border-bottom:1px solid #2b2e36}
 #dlg.side .o{height:15vh;border-radius:0;border-bottom:1px solid #2b2e36;font-size:5vh;padding:0 1vh 0 3vh}
 #dlg.side .o.f{background:#0b2b4b;outline:none}
-#dlg .ver{position:fixed;right:0;bottom:1.6vh;width:38vw;text-align:center;color:#aab;font-size:3.6vh}
+#dlg .ver{position:fixed;right:0;bottom:0;width:38vw;margin:0;padding:1.8vh 0 2.2vh;text-align:center;color:#aab;font-size:3.6vh;background:#06070a;border-top:1px solid #2b2e36;border-radius:0 0 0 4vh}
 #sv div{display:flex;gap:1vh;margin-bottom:1vh}#sv button:first-child{flex:1;text-align:left}
 #nd>div{width:50vw}#nd input{font-size:5vh;text-align:center}#nd .bt{display:flex;gap:2vh}#nd .bt button{flex:1}
 button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
+#set{align-items:flex-start;padding-top:2vh}#set>div{width:84vw;max-height:94vh;gap:1.4vh}#set h3{margin:.4vh 1vh .6vh;font-size:2.8vh}#set input{font-size:4vh}#set .bt{display:flex;gap:2vh}#set .bt button{flex:1}
 </style></head><body>
 <video id="v" autoplay playsinline poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video>
 <div id="guide"><header><b>TV Guide</b><button id="ex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg> Exit</button><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select></header>
@@ -82,15 +83,14 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <div id="nosig"><i></i>No Signal<small id="ne"></small></div><div id="qp"></div><div id="qm"></div><div id="rec"></div><div id="info"></div>
 <div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
 <div id="nd"><div><h3 id="ndt"></h3><input id="ni" type="number" inputmode="numeric" placeholder="New channel number"><div class="bt"><button id="nok">Set number</button><button id="ncx">Cancel</button></div></div></div>
-<div id="set"><div><h3>Add Addon / Servers</h3><div id="sv"></div>
-<input id="nn" placeholder="Addon name (e.g. PenguPlay)"><input id="nu" placeholder="Manifest URL (…/manifest.json)"><button id="add">Add addon</button>
-<input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
+<div id="set"><div><h3>Add Addon</h3><input id="nu" placeholder="Paste manifest URL here" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="bt"><button id="paste">Paste</button><button id="add">Add addon</button></div><h3>Your addons</h3><div id="sv"></div><input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
 <script>
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd|fhd)$/,'').trim();
-const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
+const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0,bf:30,dbg:true},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
 let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},nums=LS('nums')||{},rec=LS('rec')||[];
-let hls,tries=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,ALL=[],byCat={},baseNum={},numMap={},byNum={},allP,rn=0,listReady=false,played=0,lcT=0,ndc=null;
+let hls,tries=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,ALL=[],byCat={},baseNum={},numMap={},byNum={},allP,rn=0,listReady=false,played=0,lcT=0,ndc=null,act=0,playBusy=0,pbT,T=null,hf=0,prog=0,pft,eng=LS('eng')||{g:0,b:0};
+const sc=new Map();
 const baseOf=s=>s.url.replace(/\/manifest\.json.*$/,''),base=()=>servers[si]?baseOf(servers[si]):'',j=async u=>(await fetch(u)).json();
 const fk=c=>(c.sv||base())+'|'+c.id,im=c=>esc(c.logo||c.poster||''),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',!!on);
 const num=c=>{if(!c)return 0;if(c.sv&&c.sv!=base())return 0;return numMap[c.id]||c.n||0};
@@ -102,32 +102,41 @@ function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);v
 /* dialogs (settings opens as a side panel) */
 function dlg(title,items,keep,i=0,side=false){D={title,items,keep,i,side};drawD()}
 function drawD(){const e=$('#dlg');e.classList.add('on');e.classList.toggle('side',!!D.side);
- e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<div class="ver">Version 1.4.0</div>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+ e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.5.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
 function closeD(){D=null;vis('#dlg',0)}
 function pickD(i){const x=D.items[i];if(!x)return;D.i=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
 function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];sv();k=='auto'&&toast('Auto Start: '+(S.auto?'ON':'OFF'));f&&f();settings(D?D.i:0)}});
  dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:servers[si]?.name||'None',f:serverMenu},{t:'Add Addon (Manifest URL)',f:openSet},{t:'Hide Categories',f:hideCats},
  t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
+ {t:'Playback delay (buffer)',v:S.bf?S.bf+' s':'Off',keep:1,f:()=>{S.bf=S.bf==0?30:S.bf==30?60:0;sv();settings(D.i);toast('Applies from the next channel')}},t('Show start time','dbg'),
+ {t:'Refresh channel list',f:async()=>{toast('Refreshing channel list…');build(await fetchAll(false),base());allP=Promise.resolve();await loadCat(true);toast('Channel list updated')}},
  {t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},
  {t:'Reset channel numbers',f:()=>{delete nums[base()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.4',v:'Stremio live TV player'}])}],true,i,true)}
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.5',v:'Stremio live TV player'}])}],true,i,true)}
 function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
 function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
 /* data: every page of every catalog */
 function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
 const cu=(c,o,bs)=>{const x=[];o.g&&x.push('genre='+encodeURIComponent(o.g));o.q&&x.push('search='+encodeURIComponent(o.q));o.skip&&x.push('skip='+o.skip);return `${bs}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`};
 const getPage=async(c,o,bs)=>{try{return(await j(cu(c,o,bs))).metas||[]}catch(e){return[]}};
-async function getM(c,g,bs=base(),q,maxP=80){const out=[],seen=new Set;let skip=0;
- for(let p=0;p<maxP;p++){const l=await getPage(c,{g,q,skip},bs),nw=l.filter(x=>x.id&&!seen.has(x.id));if(!nw.length)break;nw.forEach(x=>{seen.add(x.id);x.sv=bs;out.push(x)});skip+=l.length}
+const gate=async f=>{while(act>=3||playBusy)await new Promise(r=>setTimeout(r,250));act++;try{return await f()}finally{act--}};
+async function getM(c,g,bs=base(),q,maxP=80,bg){const out=[],seen=new Set;let skip=0;
+ for(let p=0;p<maxP;p++){const o={g,q,skip},l=bg?await gate(()=>getPage(c,o,bs)):await getPage(c,o,bs),nw=l.filter(x=>x.id&&!seen.has(x.id));if(!nw.length)break;nw.forEach(x=>{seen.add(x.id);x.sv=bs;out.push(x)});skip+=l.length;if(bg){prog+=nw.length;if(!listReady)$('#cnt').textContent='Loading channels… '+prog}}
  return out}
 const manC={},manOf=bs=>manC[bs]||(manC[bs]=j(bs+'/manifest.json').catch(()=>({})));
 async function searchSrv(bs,q){const m=await manOf(bs),cs=(m.catalogs||[]).filter(c=>c.type=='tv'&&c.extra?.some(e=>e.name=='search'));return(await Promise.all(cs.map(c=>getM(c,'',bs,q,3)))).flat()}
 const needAll=()=>allP||(allP=loadAll());
-async function loadAll(){
- const bs=base(),rs=await Promise.all(catalogs.map(async c=>[c,await getM(c,'',bs)]));ALL=[];byCat={};baseNum={};let n=0;
- for(const[c,l]of rs){byCat[c.id]=l;for(const m of l)if(!baseNum[m.id]){baseNum[m.id]=++n;ALL.push(m)}}
- applyNums()}
+const idb=new Promise(r=>{try{const q=indexedDB.open('ltv',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const idbGet=async k=>{const d=await idb;return d?new Promise(r=>{try{const t=d.transaction('k').objectStore('k').get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r()}catch(e){r()}}):undefined};
+const idbSet=async(k,v)=>{const d=await idb;try{d&&d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}};
+function build(map,bs){ALL=[];byCat={};baseNum={};let n=0;for(const c of catalogs){const l=(map[c.id]||[]).map(x=>({...x,sv:bs}));byCat[c.id]=l;for(const m of l)if(!baseNum[m.id]){baseNum[m.id]=++n;ALL.push(m)}}applyNums()}
+async function fetchAll(bg){const bs=base(),map={};prog=0;
+ await Promise.all(catalogs.map(async c=>{map[c.id]=(await getM(c,'',bs,undefined,80,bg)).map(x=>({id:x.id,name:x.name,logo:x.logo||x.poster||''}))}));
+ idbSet('cat|'+bs,{t:Date.now(),map});return map}
+async function loadAll(){const bs=base(),c=await idbGet('cat|'+bs);
+ if(c?.map&&Object.values(c.map).some(l=>l.length)){build(c.map,bs);if(Date.now()-c.t>6*36e5)fetchAll(true);return}
+ build(await fetchAll(true),bs)}
 function applyNums(){numMap={...baseNum};const m=nums[base()]||{};for(const id in m)if(baseNum[id])numMap[id]=m[id];byNum={};for(const c of ALL)byNum[numMap[c.id]]=c;for(const l of Object.values(byCat))for(const x of l)x.n=numMap[x.id]}
 async function loadServer(){
  if(!servers.length){openSet();return false}
@@ -157,7 +166,8 @@ function more(u){if(rn>=chans.length||u<rn-25)return;const e=Math.min(chans.leng
 $('#list').onscroll=e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-800)more(rn)};
 function mark(){document.querySelectorAll('.f').forEach(e=>e.classList.remove('f'));let e;
  if(pane=='list'){more(fi);e=$('#list').children[fi]}else e=cf<cats.length?$('#cats').children[cf]:$('#sets').firstElementChild;
- if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}}
+ if(e){e.classList.add('f');e.scrollIntoView({block:'nearest',inline:'nearest'})}
+ if(pane=='list'&&open('#guide')){clearTimeout(pft);pft=setTimeout(()=>{const c=chans[fi];c&&getStreams(c).catch(()=>{})},700)}}
 function selCat(i){if(i>=cats.length)return settings();ci=cf=i;genre='';pane='list';renderCats();loadCat()}
 function toggleFav(c){const k=fk(c);if(favs[k]){delete favs[k];toast('Removed from Favourites')}else{favs[k]={id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:c.sv||base()};toast('Added to Favourites')}LS('favs',favs);cats[ci].id=='__fav'?loadCat(true):renderList()}
 /* channel menu: Hide / Favourite / Move / Change Number */
@@ -180,26 +190,53 @@ function setNum(c,n){
 $('#nok').onclick=()=>{vis('#nd',0);ndc&&setNum(ndc,$('#ni').value)};$('#ncx').onclick=()=>vis('#nd',0);
 /* playback: native player first, hls.js second, next link only on a hard error */
 const V=$('#v');
+const getStreams=c=>{const k=fk(c),h=sc.get(k);if(h&&Date.now()-h.t<3e5)return h.p;
+ const p=j(`${c.sv||base()}/stream/tv/${encodeURIComponent(c.id)}.json`).then(r=>(r.streams||[]).filter(s=>s.url));p.catch(()=>sc.delete(k));sc.set(k,{t:Date.now(),p});if(sc.size>40)sc.delete(sc.keys().next().value);return p};
+const capHttp=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.CapacitorHttp;
+/* hls.js loader that goes through the phone's native HTTP stack: no CORS, custom headers work */
+class CapLoader{
+ constructor(cfg,h){this.h=h||{};this.stats={aborted:false,loaded:0,retry:0,total:0,chunkCount:0,bwEstimate:0,loading:{start:0,first:0,end:0},parsing:{start:0,end:0},buffering:{start:0,first:0,end:0}}}
+ destroy(){this.stats.aborted=true}abort(){this.stats.aborted=true}
+ load(ctx,cfg,cb){const st=this.stats,ab=ctx.responseType=='arraybuffer',hd={...this.h};
+  if(ctx.rangeEnd)hd.Range=`bytes=${ctx.rangeStart||0}-${ctx.rangeEnd-1}`;
+  st.loading.start=performance.now();
+  capHttp().request({method:'GET',url:ctx.url,headers:hd,responseType:ab?'arraybuffer':'text',connectTimeout:cfg.timeout||10000,readTimeout:cfg.timeout||20000}).then(r=>{
+   if(st.aborted)return;st.loading.first=st.loading.end=performance.now();
+   if(r.status>=400)return cb.onError({code:r.status,text:'HTTP '+r.status},ctx,r,st);
+   let d=r.data;if(ab){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);d=u.buffer}
+   st.loaded=st.total=ab?d.byteLength:d.length;cb.onSuccess({url:r.url||ctx.url,data:d,code:r.status},st,ctx,r)
+  }).catch(e=>{if(!st.aborted)cb.onError({code:0,text:String(e)},ctx,null,st)})}
+}
 async function play(c){
- const bs=c.sv||base(),L=LS('last');cur=c;
+ const bs=c.sv||base(),L=LS('last');cur=c;hf=0;T={t0:performance.now()};
  LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},ci:cats[ci]?.id||L?.ci,genre:cats.length?genre:(L?.genre||''),si});
  rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},...rec.filter(x=>!(x.id==c.id&&(x.sv||bs)==bs))].slice(0,12);LS('rec',rec);
+ playBusy=1;clearTimeout(pbT);pbT=setTimeout(()=>playBusy=0,12000);
  clearTimeout(wd);tries=[];vis('#nosig',0);$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);vis('#qm',0);
- let ss=[];try{ss=((await j(`${bs}/stream/tv/${encodeURIComponent(c.id)}.json`)).streams||[]).filter(s=>s.url)}catch(e){$('#ne').textContent='Addon request failed'}
- if(cur!==c)return;
+ let ss=[];try{ss=await getStreams(c)}catch(e){$('#ne').textContent='Addon request failed'}
+ if(cur!==c)return;T.link=performance.now()-T.t0;
+ const hf1=!!capHttp()&&!(eng.b>=2&&!eng.g);
  tries=ss.flatMap(s=>{const hd=s.behaviorHints?.proxyHeaders?.request,hl=!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)&&window.Hls&&Hls.isSupported();
-  return hd&&hl?[{s,m:'hls'},{s,m:'native'}]:hl?[{s,m:'native'},{s,m:'hls'}]:[{s,m:'native'}]});
+  return hl&&(hd||hf1)?[{s,m:'hls'},{s,m:'native'}]:hl?[{s,m:'native'},{s,m:'hls'}]:[{s,m:'native'}]});
  sti=0;if(tries.length)start();else{if(!$('#ne').textContent)$('#ne').textContent='Addon returned no stream links';vis('#nosig',1)}}
 function start(){
  clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{};
  if(hls){hls.destroy();hls=null}V.removeAttribute('src');
- if(m=='hls'){const my=hls=new Hls({xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}});
-  hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)fail('hls: '+d.details)})}
+ if(m=='hls'){const cl=capHttp(),bf=S.bf;
+  const cfg={maxBufferLength:Math.max(30,bf),maxMaxBufferLength:120,backBufferLength:30,manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:1,manifestLoadingRetryDelay:300,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,fragLoadingTimeOut:15000,fragLoadingMaxRetry:3,...(bf?{liveSyncDuration:bf,liveMaxLatencyDuration:bf+30}:{}),
+   ...(cl?{loader:function(c){return new CapLoader(c,h)}}:{xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}})};
+  const my=hls=new Hls(cfg);hls.loadSource(s.url);hls.attachMedia(V);
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)fail('hls: '+d.details)})}
  else V.src=s.url;
- V.play().catch(()=>{});if(S.to)wd=setTimeout(()=>fail('timed out'),S.to*1000)}
-function fail(why){if(!tries.length)return;$('#ne').textContent=why;
+ V.play().catch(()=>{});
+ const ms=S.to?S.to*1000:(m=='hls'&&!eng.g&&tries.some(t=>t.m=='native')?10000:0);if(ms)wd=setTimeout(()=>fail('timed out'),ms)}
+function fail(why){if(!tries.length)return;if(tries[sti]?.m=='hls')hf=1;$('#ne').textContent=why;
  if(sti+1<tries.length){sti++;start()}else{if(hls){hls.destroy();hls=null}V.removeAttribute('src');vis('#nosig',1)}}
-V.onplaying=()=>{vis('#nosig',0);clearTimeout(wd);if(!played){played=1;setTimeout(()=>{if(!listReady)loadCat(true)},2500)}};
+const pfN=()=>{const i=chans.findIndex(x=>x.id==cur?.id);if(i>=0)[chans[i+1],chans[i-1]].forEach(c=>c&&getStreams(c).catch(()=>{}))};
+V.onplaying=()=>{vis('#nosig',0);clearTimeout(wd);playBusy=0;const m=tries[sti]?.m;
+ if(T&&!T.done){T.done=1;if(m=='hls'){eng.g++;LS('eng',eng)}else if(hf){eng.b++;LS('eng',eng)}
+  if(S.dbg)toast(`Started in ${((performance.now()-T.t0)/1000).toFixed(1)}s · link ${((T.link||0)/1000).toFixed(1)}s · ${m}`);setTimeout(pfN,2000)}
+ if(!played){played=1;setTimeout(()=>{if(!listReady)loadCat(true)},2500)}};
 V.onerror=()=>{if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
 function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0)return needAll().then(()=>{const c=byNum[num(cur)+d];c&&play(c)});if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
 /* EPG */
@@ -228,7 +265,7 @@ function showInfo(c){
  <div class="ft"><span class="kb">OK</span><span>Long press for HD &amp; Audio</span><span class="kb" onclick="openQP()">HD</span><span style="flex:1"></span><span class="lk" onclick="openPad()">⠿ Numberpad ›</span><span class="lk" onclick="setG(true)">‹ TV Guide</span></div>`;
  draw({t:L[0],s:t0,e:t0+H},{t:L[1],s:t0+H,e:t0+2*H});
  clearTimeout(it);it=setTimeout(()=>b.classList.remove('on'),7000);
- nowNext(c).then(r=>{if(cur?.id!=c.id||!r.now)return;draw(r.now,r.next||{t:L[1],s:r.now.e,e:r.now.e+H})})}
+ setTimeout(()=>nowNext(c).then(r=>{if(cur?.id!=c.id||!r.now)return;draw(r.now,r.next||{t:L[1],s:r.now.e,e:r.now.e+H})}),1500)}
 /* quality / language / display size (popup lists) */
 const DISP=['Normal','Full','Zoom','Zoom - 2.35:1'],ICO=['<path d="M3 7h12v10H3zM15 10l6-3v10l-6-3z"/>','<path d="M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>','<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M8 10h8v4H8z"/>'];let qo=[],qj=0;
 const aName=(a,k)=>{let n=a.name;if(!n&&a.lang){try{n=new Intl.DisplayNames(['en'],{type:'language'}).of(a.lang)}catch(e){n=a.lang}}return(n||'Track '+(k+1))+' Stereo'};
@@ -264,7 +301,10 @@ function openSet(){closeD();vis('#set',1);renderSet();$('#ep').value=LS('epg')||
 function renderSet(){$('#sv').innerHTML=servers.map((s,i)=>`<div><button onclick="pick(${i})">${i==si?'✓ ':''}${esc(s.name)}</button><button onclick="del(${i})">✕</button></div>`).join('')}
 async function pick(i){si=i;LS('si',i);closeD();vis('#set',0);if(await loadServer()){await loadCat();toast('Switched to '+servers[si].name);setG(true)}}
 function del(i){servers.splice(i,1);LS('servers',servers);si=0;LS('si',0);renderSet()}
-$('#add').onclick=()=>{const u=$('#nu').value.trim();if(!u)return;servers.push({name:$('#nn').value.trim()||'Addon '+(servers.length+1),url:u});LS('servers',servers);$('#nn').value=$('#nu').value='';pick(servers.length-1)};
+$('#paste').onclick=async()=>{try{const C=window.Capacitor?.Plugins?.Clipboard,v=C?(await C.read()).value:await navigator.clipboard.readText();v?($('#nu').value=v.trim(),toast('Pasted')):toast('Clipboard is empty')}catch(e){toast('Could not read the clipboard')}};
+$('#add').onclick=async()=>{let u=$('#nu').value.trim().replace(/^stremio:\/\//i,'https://');if(!/^https?:\/\/.+/i.test(u))return toast('Paste a valid manifest URL');
+ $('#nu').blur();let name;try{name=(await j(u)).name}catch(e){return toast('Could not read that manifest')}
+ servers.push({name:name||new URL(u).hostname,url:u});LS('servers',servers);$('#nu').value='';pick(servers.length-1)};
 $('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();vis('#set',0)};
 $('#ex').onclick=exitApp;
 $('#gen').onchange=e=>{genre=e.target.value;loadCat()};
