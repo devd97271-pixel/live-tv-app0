@@ -107,7 +107,7 @@ function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);v
 /* dialogs (settings opens as a side panel) */
 function dlg(title,items,keep,i=0,side=false){D={title,items,keep,i,side};drawD()}
 function drawD(){const e=$('#dlg');e.classList.add('on');e.classList.toggle('side',!!D.side);
- e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.7.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+ e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.8.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
 function closeD(){D=null;vis('#dlg',0)}
 function pickD(i){const x=D.items[i];if(!x)return;D.i=i;lastI=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
@@ -121,7 +121,7 @@ function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];s
  {t:'Refresh channel list',f:async()=>{toast('Refreshing channel list…');build(await fetchAll(false),base());allP=Promise.resolve();await loadCat(true);toast('Channel list updated')}},
  {t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},
  {t:'Reset channel numbers',f:()=>{delete nums[base()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.7',v:'Stremio live TV player'}])}],true,i,true)}
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.8',v:'Stremio live TV player'}])}],true,i,true)}
 function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
 function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
 /* data: every page of every catalog */
@@ -209,7 +209,7 @@ class CapLoader{
   if(ctx.rangeEnd)hd.Range=`bytes=${ctx.rangeStart||0}-${ctx.rangeEnd-1}`;
   st.loading.start=performance.now();
   capHttp().request({method:'GET',url:ctx.url,headers:hd,responseType:ab?'arraybuffer':'text',connectTimeout:cfg.timeout||10000,readTimeout:cfg.timeout||20000}).then(r=>{
-   if(st.aborted)return;st.loading.first=st.loading.end=performance.now();
+   if(st.aborted)return;{const n=performance.now();st.loading.end=n;st.loading.first=st.loading.start+Math.min(250,(n-st.loading.start)*.15)}
    if(r.status>=400)return cb.onError({code:r.status,text:'HTTP '+r.status},ctx,r,st);
    let d=r.data;if(ab){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);d=u.buffer}
    st.loaded=st.total=ab?d.byteLength:d.length;cb.onSuccess({url:r.url||ctx.url,data:d,code:r.status},st,ctx,r)
@@ -230,23 +230,38 @@ async function play(c){
 function start(){
  clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{};
  if(hls){hls.destroy();hls=null}V.removeAttribute('src');
- if(m=='hls'){const cl=capHttp(),bf=S.bf;
-  const cfg={maxBufferLength:Math.max(30,bf),maxMaxBufferLength:90,backBufferLength:20,manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:1,manifestLoadingRetryDelay:300,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,fragLoadingTimeOut:15000,fragLoadingMaxRetry:3,...(bf?{liveSyncDuration:bf,liveMaxLatencyDuration:bf+30}:{}),
+ if(m=='hls'){const cl=capHttp();
+  const cfg={maxBufferLength:30,maxMaxBufferLength:90,backBufferLength:20,maxBufferHole:.6,nudgeMaxRetry:8,lowLatencyMode:false,testBandwidth:false,startFragPrefetch:true,abrBandWidthFactor:.8,abrBandWidthUpFactor:.6,
+   manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:1,manifestLoadingRetryDelay:300,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,fragLoadingTimeOut:15000,fragLoadingMaxRetry:3,
    ...(cl?{loader:function(c){return new CapLoader(c,h)}}:{xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}})};
-  const my=hls=new Hls(cfg);hls.loadSource(s.url);hls.attachMedia(V);hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(hls===my)applyPrefs()});hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{if(hls===my)applyPrefs()});
-  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)fail('hls: '+d.details)})}
+  const my=hls=new Hls(cfg);my._u=s.url;my._r=0;
+  my.loadSource(s.url);my.attachMedia(V);
+  my.on(Hls.Events.MANIFEST_PARSED,()=>{if(hls===my)applyPrefs()});my.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{if(hls===my)applyPrefs()});
+  my.on(Hls.Events.FRAG_BUFFERED,()=>{my._r=0});
+  my.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)herr(my,d)})}
  else V.src=s.url;
  V.play().catch(()=>{});
  const ms=S.to?S.to*1000:(m=='hls'&&!eng.g&&tries.some(t=>t.m=='native')?10000:0);if(ms)wd=setTimeout(()=>fail('timed out'),ms)}
-function fail(why){if(!tries.length)return;if(tries[sti]?.m=='hls')hf=1;$('#ne').textContent=why;
+/* a fatal hls error first gets recovery attempts; only then do we give up on this link */
+function herr(my,d){
+ if(my.manualLevel>=0&&!my._qr){my._qr=1;my.nextLevel=-1}
+ if(++my._r<=4){
+  if(d.type==Hls.ErrorTypes.MEDIA_ERROR){if(my._r==3)my.swapAudioCodec();my.recoverMediaError();return}
+  if(d.type==Hls.ErrorTypes.NETWORK_ERROR){/manifest|level/i.test(d.details)?my.loadSource(my._u):my.startLoad();return}}
+ fail(d.details)}
+function fail(why){if(!tries.length)return;if(tries[sti]?.m=='hls')hf=1;
+ T.why=T.why||[];T.why.push(tries[sti].m+': '+why);$('#ne').textContent=T.why.slice(-3).join(' · ');
+ if(T.done&&(T.re=(T.re||0)+1)<=5){toast('Reconnecting…');vis('#spin',1);const c=cur;setTimeout(()=>{if(cur===c&&tries.length)start()},1500);return}
  if(sti+1<tries.length){sti++;start()}else{if(hls){hls.destroy();hls=null}V.removeAttribute('src');(vis('#nosig',1),vis('#spin',0))}}
 const pfN=()=>{const i=chans.findIndex(x=>x.id==cur?.id);if(i>=0)[chans[i+1],chans[i-1]].forEach(c=>c&&getStreams(c).catch(()=>{}))};
-V.onwaiting=()=>vis('#spin',1);
+V.onwaiting=()=>{vis('#spin',1);if(hls?._qw)hls._qs++};
 V.onplaying=()=>{vis('#nosig',0);vis('#spin',0);clearTimeout(wd);playBusy=0;const m=tries[sti]?.m;
  if(T&&!T.done){T.done=1;if(m=='hls'){eng.g++;LS('eng',eng)}else if(hf){eng.b++;LS('eng',eng)}
   if(S.dbg)toast(`Started in ${((performance.now()-T.t0)/1000).toFixed(1)}s · link ${((T.link||0)/1000).toFixed(1)}s · ${m}`);setTimeout(pfN,2000)}
+ /* channel first: quality and delay are applied only after it is already playing */
+ if(hls&&!hls._pa){const h=hls;h._pa=1;setTimeout(()=>{if(hls===h)applyQuality()},1500);setTimeout(()=>{if(hls===h)applyDelay()},2800)}
  if(!played){played=1;setTimeout(()=>{if(!listReady)loadCat(true)},2500)}};
-V.onerror=()=>{if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
+V.onerror=()=>{if(hls)return;if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
 function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0)return needAll().then(()=>{const c=byNum[num(cur)+d];c&&play(c)});if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
 /* EPG */
 async function nowNext(c){
@@ -281,9 +296,17 @@ const aName=(a,k)=>{let n=a.name;if(!n&&a.lang){try{n=new Intl.DisplayNames(['en
 function setDisp(k){mi=k;S.disp=k;sv();V.style.objectFit=['contain','fill','cover','contain'][k];V.style.transform=k==3?'scale(1.32)':''}
 const LANG={hindi:'hi',english:'en',bengali:'bn',tamil:'ta',telugu:'te',kannada:'kn',malayalam:'ml',marathi:'mr',gujarati:'gu',punjabi:'pa',odia:'or',urdu:'ur'},QN={auto:'Auto',high:'Higher',low:'Lower'};
 const langMatch=(a,p)=>{const n=(a.name||'').toLowerCase(),l=(a.lang||'').toLowerCase(),c=LANG[p];return n.includes(p)||(c&&(l==c||l.startsWith(c+'-')))};
-function applyPrefs(force){if(!hls)return;const L=hls.levels||[],A=hls.audioTracks||[];if(force)hls._pq=hls._pl=0;
- if(L.length>1&&!hls._pq){hls._pq=1;if(S.ql=='auto')hls.currentLevel=-1;else{const ix=L.map((_,i)=>i).sort((a,b)=>(L[a].height||0)-(L[b].height||0)||(L[a].bitrate||0)-(L[b].bitrate||0));hls.currentLevel=S.ql=='high'?ix[ix.length-1]:ix[0]}}
+function applyPrefs(force){if(!hls)return;const A=hls.audioTracks||[];if(force){hls._pl=0;applyQuality()}
  if(A.length>1&&!hls._pl){hls._pl=1;if(S.lg){const k=A.findIndex(a=>langMatch(a,S.lg));if(k>=0&&hls.audioTrack!=k)hls.audioTrack=k}}}
+function applyQuality(){const h=hls;if(!h)return;const L=h.levels||[];if(L.length<2)return;
+ if(S.ql=='auto'){if(h.manualLevel>=0)h.nextLevel=-1;return}
+ const ix=L.map((_,i)=>i).sort((a,b)=>(L[a].height||0)-(L[b].height||0)||(L[a].bitrate||0)-(L[b].bitrate||0)),k=S.ql=='high'?ix[ix.length-1]:ix[0];
+ h._qs=0;h._qw=1;h.nextLevel=k;
+ setTimeout(()=>{if(hls===h&&h._qw){h._qw=0;if(S.ql=='high'&&h._qs>=2){h.nextLevel=-1;toast('Highest quality is too heavy for this channel — using Auto')}}},10000)}
+/* play a little behind live, but never closer to the start of the playlist than is safe */
+function applyDelay(){const h=hls;if(!h||!S.bf)return;const lv=h.levels?.[h.currentLevel>=0?h.currentLevel:Math.max(0,h.loadLevel)],d=lv?.details;if(!d||!d.live||!d.fragments?.length)return;
+ const td=d.targetduration||6,want=Math.min(S.bf,Math.max(0,(d.totalduration||0)-2.5*td)),lat=h.latency||0;
+ if(want-lat>td){const t=V.currentTime-(want-lat),min=d.fragments[0].start+td;V.currentTime=Math.max(t,min)}}
 const prefMenu=(t,o,back)=>dlg(t,o.map(x=>({t:x.t,v:x.sel?'✓':'',f:()=>{x.f();sv();applyPrefs(true);settings(back)}})));
 function qOpts(i){
  if(i==2)return{o:DISP.map((t,k)=>({t,sel:k==mi,f:()=>setDisp(k)})),v:DISP[mi]};
