@@ -67,6 +67,7 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 .o{flex:none;padding:0 3vh;height:12vh;border-radius:2vh;display:flex;justify-content:space-between;align-items:center;font-size:4.6vh}.o em{font-style:normal;color:var(--m);font-size:3.6vh}
 .tg{width:9vh;height:4.6vh;border-radius:3vh;background:#444;position:relative;flex:none}.tg.on{background:var(--a)}
 .tg:after{content:'';position:absolute;top:.5vh;left:.5vh;width:3.6vh;height:3.6vh;border-radius:50%;background:#fff}.tg.on:after{left:4.9vh}
+#dlg .o.sm{height:auto;min-height:8vh;font-size:3vh;padding:1.2vh 3vh;align-items:flex-start;word-break:break-word}
 #dlg.side{justify-content:flex-end;align-items:stretch;background:#0009}
 #dlg.side>div{width:38vw;max-height:none;height:100%;border-radius:4vh 0 0 4vh;background:#06070a;padding:2vh 4vh 9vh;gap:0}
 #dlg.side h3{font-size:5.6vh;color:#fff;text-transform:none;letter-spacing:0;margin:2vh 0 1vh;padding:0 0 2vh;border-bottom:1px solid #2b2e36}
@@ -91,78 +92,97 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <script>
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd|fhd)$/,'').trim();
-const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},to:0,bf:30,dbg:true,disp:0,ql:'auto',lg:''},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
+const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},all:false,to:0,bf:30,dbg:true,disp:0,ql:'auto',lg:''},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
 let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},nums=LS('nums')||{},rec=LS('rec')||[];
 let hls,tries=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,ALL=[],byCat={},baseNum={},numMap={},byNum={},allP,rn=0,listReady=false,played=0,lcT=0,ndc=null,act=0,playBusy=0,pbT,T=null,hf=0,lastI=0,prog=0,pft,eng=LS('eng')||{g:0,b:0};
 const sc=new Map();
 const baseOf=s=>s.url.replace(/\/manifest\.json.*$/,''),base=()=>servers[si]?baseOf(servers[si]):'',j=async u=>(await fetch(u)).json();
 const fk=c=>(c.sv||base())+'|'+c.id,im=c=>esc(c.logo||c.poster||''),open=id=>$(id).classList.contains('on'),vis=(id,on)=>$(id).classList.toggle('on',!!on);
-const num=c=>{if(!c)return 0;if(c.sv&&c.sv!=base())return 0;return numMap[c.id]||c.n||0};
+const num=c=>{if(!c)return 0;return numMap[fk(c)]||(ALL.length?0:c.n||0)},same=x=>cur&&fk(x)==fk(cur);
 const exitApp=()=>window.Capacitor?.Plugins?.App?.exitApp?.();
 for(const k of Object.keys(favs))if(!k.includes('|')){const f=favs[k];delete favs[k];f.sv=f.sv||base();favs[f.sv+'|'+f.id]=f;LS('favs',favs)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2600)}
 function applyDbg(){document.body.classList.toggle('dbg',!!S.dbg)}
 function applyFs(){$('#guide').style.setProperty('--z',FS[S.fs][1])}
-function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);vis('#info',0);vis('#rec',0);vis('#qp',0);pane='list';fi=Math.max(0,chans.findIndex(x=>x.id==cur?.id));mark()}}
+function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);vis('#info',0);vis('#rec',0);vis('#qp',0);pane='list';fi=Math.max(0,chans.findIndex(same));mark()}}
 /* dialogs (settings opens as a side panel) */
-function dlg(title,items,keep,i=0,side=false){D={title,items,keep,i,side};drawD()}
+function dlg(title,items,keep,i=0,side=false,small=false){D={title,items,keep,i,side,small};drawD()}
 function drawD(){const e=$('#dlg');e.classList.add('on');e.classList.toggle('side',!!D.side);
- e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.8.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+ e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${D.small?' sm':''}${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.9.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
 function closeD(){D=null;vis('#dlg',0)}
 function pickD(i){const x=D.items[i];if(!x)return;D.i=i;lastI=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
 function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];sv();k=='auto'&&toast('Auto Start: '+(S.auto?'ON':'OFF'));f&&f();settings(D?D.i:0)}});
- dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:servers[si]?.name||'None',f:serverMenu},{t:'Add Addon (Manifest URL)',f:openSet},{t:'Hide Categories',f:hideCats},
+ dlg('Settings',[t('Auto Start TV','auto'),{t:'Server',v:(S.all&&servers.length>1)?'All Addons':(servers[si]?.name||'None'),f:serverMenu},{t:'Add Addon (Manifest URL)',f:openSet},{t:'Hide Categories',f:hideCats},
  t('Global Search','gs'),t('Clean Sources','cl',()=>loadCat()),{t:'Font Size',v:FS[S.fs][0],keep:1,f:()=>{S.fs=(S.fs+1)%4;sv();applyFs();settings(D.i)}},
  {t:'Display Size',v:DISP[S.disp],f:()=>prefMenu('Display Size (all channels)',DISP.map((t,k)=>({t,sel:S.disp==k,f:()=>setDisp(k)})),lastI)},
  {t:'Quality',v:QN[S.ql],f:()=>prefMenu('Quality (all channels)',Object.keys(QN).map(k=>({t:QN[k],sel:S.ql==k,f:()=>{S.ql=k}})),lastI)},
  {t:'Language',v:S.lg?S.lg[0].toUpperCase()+S.lg.slice(1):'Normal',f:()=>prefMenu('Language (all channels)',[{t:'Normal',sel:!S.lg,f:()=>{S.lg=''}},...Object.keys(LANG).map(k=>({t:k[0].toUpperCase()+k.slice(1),sel:S.lg==k,f:()=>{S.lg=k}}))],lastI)},
  {t:'Playback delay (buffer)',v:S.bf?S.bf+' s':'Off',keep:1,f:()=>{S.bf=S.bf==0?30:S.bf==30?60:0;sv();settings(D.i);toast('Applies from the next channel')}},t('Show start time','dbg',applyDbg),
- {t:'Refresh channel list',f:async()=>{toast('Refreshing channel list…');build(await fetchAll(false),base());allP=Promise.resolve();await loadCat(true);toast('Channel list updated')}},
+ {t:'Refresh channel list',f:async()=>{toast('Refreshing channel list…');const maps={};await Promise.all([...new Set(catalogs.map(c=>c.sv))].map(async bs=>{maps[bs]=await fetchSrv(bs,false)}));build(maps);allP=Promise.resolve();await loadCat(true);toast('Channel list updated')}},
+ {t:'Test addon (diagnostics)',f:diag},
  {t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},
- {t:'Reset channel numbers',f:()=>{delete nums[base()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.8',v:'Stremio live TV player'}])}],true,i,true)}
-function serverMenu(){dlg('Select Server',[...servers.map((s,i)=>({t:(i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
+ {t:'Reset channel numbers',f:()=>{delete nums[scope()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.9',v:'Stremio live TV player'}])}],true,i,true)}
+function serverMenu(){dlg('Select Server',[...(servers.length>1?[{t:((S.all&&servers.length>1)?'✓ ':'')+'All Addons (combined)',f:pickAll}]:[]),...servers.map((s,i)=>({t:((!S.all||servers.length<2)&&i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
 function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
-/* data: every page of every catalog */
+/* data: every page of every catalog, one addon or all addons together */
+const activeServers=()=>S.all&&servers.length>1?servers:[servers[si]].filter(Boolean),scope=()=>S.all&&servers.length>1?'*':base();
 function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
-const cu=(c,o,bs)=>{const x=[];o.g&&x.push('genre='+encodeURIComponent(o.g));o.q&&x.push('search='+encodeURIComponent(o.q));o.skip&&x.push('skip='+o.skip);return `${bs}/catalog/tv/${encodeURIComponent(c.id)}${x.length?'/'+x.join('&'):''}.json`};
+const cu=(c,o,bs)=>{const x=[];o.g&&x.push('genre='+encodeURIComponent(o.g));o.q&&x.push('search='+encodeURIComponent(o.q));o.skip&&x.push('skip='+o.skip);o.lim&&x.push('limit='+o.lim);return `${bs}/catalog/tv/${encodeURIComponent(c.rid||c.id)}${x.length?'/'+x.join('&'):''}.json`};
 const getPage=async(c,o,bs)=>{try{return(await j(cu(c,o,bs))).metas||[]}catch(e){return[]}};
-const gate=async f=>{while(act>=3||playBusy)await new Promise(r=>setTimeout(r,250));act++;try{return await f()}finally{act--}};
-async function getM(c,g,bs=base(),q,maxP=80,bg){const out=[],seen=new Set;let skip=0;
- for(let p=0;p<maxP;p++){const o={g,q,skip},l=bg?await gate(()=>getPage(c,o,bs)):await getPage(c,o,bs),nw=l.filter(x=>x.id&&!seen.has(x.id));if(!nw.length)break;nw.forEach(x=>{seen.add(x.id);x.sv=bs;out.push(x)});skip+=l.length;if(bg){prog+=nw.length;if(!listReady)$('#cnt').textContent='Loading channels… '+prog}}
+const gate=async f=>{while(act>=5||playBusy)await new Promise(r=>setTimeout(r,250));act++;try{return await f()}finally{act--}};
+/* first page, then the next pages four at a time until a page comes back empty or short */
+async function getM(c,g,bs=c.sv||base(),q,maxP=400,bg){
+ const out=[],seen=new Set,add=l=>{let n=0;for(const x of l)if(x.id&&!seen.has(x.id)){seen.add(x.id);x.sv=bs;out.push(x);n++}if(bg){prog+=n;if(!listReady)$('#cnt').textContent='Loading channels… '+prog}return n};
+ const lim=(!q&&c.extra?.some(e=>e.name=='limit'))?1000:0,pg=skip=>{const o={g,q,skip,lim};return bg?gate(()=>getPage(c,o,bs)):getPage(c,o,bs)};
+ const first=await pg(0);if(!add(first))return out;const size=first.length;if(q&&size<20)return out;
+ for(let p=1;p<maxP;){const n=Math.min(4,maxP-p),res=await Promise.all([...Array(n)].map((_,k)=>pg(size*(p+k))));p+=n;let stop=false;for(const l of res){if(!add(l)||l.length<size){stop=true;break}}if(stop)break}
  return out}
 const manC={},manOf=bs=>manC[bs]||(manC[bs]=j(bs+'/manifest.json').catch(()=>({})));
-async function searchSrv(bs,q){const m=await manOf(bs),cs=(m.catalogs||[]).filter(c=>c.type=='tv'&&c.extra?.some(e=>e.name=='search'));return(await Promise.all(cs.map(c=>getM(c,'',bs,q,3)))).flat()}
+async function searchSrv(bs,q){const m=await manOf(bs),cs=(m.catalogs||[]).filter(c=>c.type=='tv'&&c.extra?.some(e=>e.name=='search'));return(await Promise.all(cs.map(c=>getM(c,'',bs,q,1)))).flat()}
 const needAll=()=>allP||(allP=loadAll());
 const idb=new Promise(r=>{try{const q=indexedDB.open('ltv',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const idbGet=async k=>{const d=await idb;return d?new Promise(r=>{try{const t=d.transaction('k').objectStore('k').get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r()}catch(e){r()}}):undefined};
 const idbSet=async(k,v)=>{const d=await idb;try{d&&d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}};
-function build(map,bs){ALL=[];byCat={};baseNum={};let n=0;for(const c of catalogs){const l=(map[c.id]||[]).map(x=>({...x,sv:bs}));byCat[c.id]=l;for(const m of l)if(!baseNum[m.id]){baseNum[m.id]=++n;ALL.push(m)}}applyNums()}
-async function fetchAll(bg){const bs=base(),map={};prog=0;
- await Promise.all(catalogs.map(async c=>{map[c.id]=(await getM(c,'',bs,undefined,80,bg)).map(x=>({id:x.id,name:x.name,logo:x.logo||x.poster||''}))}));
- idbSet('cat|'+bs,{t:Date.now(),map});return map}
-async function loadAll(){const bs=base(),c=await idbGet('cat|'+bs);
- if(c?.map&&Object.values(c.map).some(l=>l.length)){build(c.map,bs);if(Date.now()-c.t>6*36e5)fetchAll(true);return}
- build(await fetchAll(true),bs)}
-function applyNums(){numMap={...baseNum};const m=nums[base()]||{};for(const id in m)if(baseNum[id])numMap[id]=m[id];byNum={};for(const c of ALL)byNum[numMap[c.id]]=c;for(const l of Object.values(byCat))for(const x of l)x.n=numMap[x.id]}
+function build(maps){ALL=[];byCat={};baseNum={};let n=0;
+ for(const c of catalogs){const bs=c.sv,l=(maps[bs]?.[c.id]||[]).map(x=>({...x,sv:bs}));byCat[c.id]=l;for(const m of l){const k=fk(m);if(!baseNum[k]){baseNum[k]=++n;ALL.push(m)}}}
+ applyNums()}
+function applyNums(){numMap={...baseNum};const m=nums[scope()]||{};for(const k0 in m){const k=k0.includes('|')?k0:base()+'|'+k0;if(baseNum[k])numMap[k]=m[k0]}
+ byNum={};for(const c of ALL)byNum[numMap[fk(c)]]=c;for(const l of Object.values(byCat))for(const x of l)x.n=numMap[fk(x)]}
+async function fetchSrv(bs,bg){const cs=catalogs.filter(c=>c.sv==bs),map={};
+ await Promise.all(cs.map(async c=>{map[c.id]=(await getM(c,'',bs,undefined,400,bg)).map(x=>({id:x.id,name:x.name,logo:x.logo||x.poster||''}))}));
+ idbSet('cat2|'+bs,{t:Date.now(),map});return map}
+async function loadAll(){const svs=[...new Set(catalogs.map(c=>c.sv))],maps={},stale=[];prog=0;
+ await Promise.all(svs.map(async bs=>{const c=await idbGet('cat2|'+bs);
+  if(c?.map&&Object.values(c.map).some(l=>l.length)){maps[bs]=c.map;if(Date.now()-c.t>6*36e5)stale.push(bs)}else maps[bs]=await fetchSrv(bs,true)}));
+ build(maps);stale.forEach(bs=>fetchSrv(bs,true))}
 async function loadServer(){
  if(!servers.length){openSet();return false}
- try{man=await j(base()+'/manifest.json');manC[base()]=Promise.resolve(man)}catch(e){toast('Could not load the addon manifest');return false}
- catalogs=(man.catalogs||[]).filter(c=>c.type=='tv');ci=0;genre='';allP=null;listReady=false;ALL=[];byCat={};baseNum={};numMap={};byNum={};buildCats();return true}
+ const list=activeServers();catalogs=[];
+ const ms=await Promise.all(list.map(async s=>{const bs=baseOf(s);try{const m=await j(bs+'/manifest.json');manC[bs]=Promise.resolve(m);return[s,bs,m]}catch(e){return null}}));
+ for(const r of ms){if(!r)continue;const[s,bs,m]=r;for(const c of(m.catalogs||[]).filter(c=>c.type=='tv'))catalogs.push({...c,rid:c.id,id:bs+'|'+c.id,sv:bs,name:list.length>1?`${c.name} · ${s.name}`:c.name})}
+ if(!catalogs.length){toast('Could not load the addon manifest');return false}
+ if(ms.some(r=>!r))toast(ms.filter(r=>!r).length+' addon(s) could not be loaded');
+ ci=0;genre='';allP=null;listReady=false;ALL=[];byCat={};baseNum={};numMap={};byNum={};buildCats();return true}
+/* search shows local matches at once; the addons' own search results are merged in when they arrive */
 async function loadCat(bg){
- const c=cats[ci],q=$('#q').value.trim(),ql=q.toLowerCase(),my=++lcT;let l;if(!bg)$('#cnt').textContent='NOW / Loading…';await needAll();if(my!=lcT)return;
- const mt=x=>x.name.toLowerCase().includes(ql);
- if(c.id=='__fav')l=Object.values(favs).filter(mt);
- else if(S.gs&&q)l=[...ALL.filter(mt),...(await Promise.all(servers.map(s=>searchSrv(baseOf(s),q)))).flat()];
- else if(c.id=='__all'){l=ALL;if(q)l=[...ALL.filter(mt),...await searchSrv(base(),q)]}
- else{l=genre?await getM(c,genre):(byCat[c.id]||[]);if(q)l=l.filter(mt)}
+ const c=cats[ci],q=$('#q').value.trim(),ql=q.toLowerCase(),my=++lcT;
+ if(!bg)$('#cnt').textContent='NOW / Loading…';
+ if(q&&!ALL.length)needAll();else await needAll();
  if(my!=lcT)return;
- const seen=new Set;l=l.filter(x=>{const k=fk(x);return!seen.has(k)&&seen.add(k)});
- if(S.cl){const s=new Set;l=l.filter(x=>{const k=nm(x.name);return!s.has(k)&&s.add(k)})}
- l=l.filter(x=>!S.hid[x.id]);
- if(c.id!='__fav'){const o=ord[c.id];l=[...l];if(o)l.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9));else l.sort((a,b)=>(num(a)||1e9)-(num(b)||1e9))}
- chans=l;fi=0;listReady=true;renderList()}
+ const mt=x=>x.name.toLowerCase().includes(ql);let l,srv=null;
+ if(c.id=='__fav')l=Object.values(favs).filter(mt);
+ else if(c.id=='__all'||(S.gs&&q)){l=q?ALL.filter(mt):ALL;if(q)srv=Promise.all((S.gs?servers:activeServers()).map(s=>searchSrv(baseOf(s),q))).then(r=>r.flat())}
+ else{l=genre?await getM(c,genre):(byCat[c.id]||[]);if(my!=lcT)return;if(q){l=l.filter(mt);if(c.extra?.some(e=>e.name=='search'))srv=getM(c,'',c.sv,q,1)}}
+ const show=(items,more)=>{
+  const seen=new Set;items=items.filter(x=>{const k=fk(x);return!seen.has(k)&&seen.add(k)});
+  if(S.cl){const s2=new Set;items=items.filter(x=>{const k=nm(x.name);return!s2.has(k)&&s2.add(k)})}
+  items=items.filter(x=>!S.hid[x.id]);
+  if(c.id!='__fav'){const o=ord[c.id];items=[...items];if(o)items.sort((a,b)=>(o.indexOf(a.id)+1||1e9)-(o.indexOf(b.id)+1||1e9));else items.sort((a,b)=>(num(a)||1e9)-(num(b)||1e9))}
+  chans=items;fi=0;listReady=true;renderList();if(more)$('#cnt').textContent+=' · searching…'};
+ show(l,!!srv);
+ if(srv){const r=await Promise.race([srv.catch(()=>[]),new Promise(r=>setTimeout(()=>r([]),9000))]);if(my==lcT)show(r.length?[...l,...r]:l,false)}}
 function renderCats(){
  $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('');
  $('#sets').innerHTML=`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
@@ -190,16 +210,19 @@ function commitMove(){ord[cats[ci].id]=chans.map(x=>x.id);LS('ord',ord);mv=-1;re
 function moveTo(i){const[c]=chans.splice(mv,1);chans.splice(i,0,c);fi=i;commitMove()}
 function askNum(c){ndc=c;$('#ndt').textContent='Change number · '+c.name;$('#ni').value=num(c)||'';vis('#nd',1);$('#ni').focus();$('#ni').select()}
 function setNum(c,n){
- if(c.sv&&c.sv!=base())return toast('Numbers can only be changed for the current addon');
  n=Math.floor(+n);if(!(n>0))return toast('Enter a valid number');
- const old=num(c),o=byNum[n],m=nums[base()]=nums[base()]||{};
- if(o&&o.id!=c.id&&old)m[o.id]=old;m[c.id]=n;LS('nums',nums);applyNums();loadCat(true);
- toast(o&&o.id!=c.id&&old?`${c.name} → ${n} · ${o.name} → ${old}`:`${c.name} → ${n}`)}
+ const k=fk(c);if(baseNum[k]===undefined)return toast('Numbers can only be changed for channels in the current list');
+ const old=num(c),o=byNum[n],m=nums[scope()]=nums[scope()]||{};
+ if(o&&fk(o)!=k&&old)m[fk(o)]=old;m[k]=n;LS('nums',nums);applyNums();loadCat(true);
+ toast(o&&fk(o)!=k&&old?`${c.name} → ${n} · ${o.name} → ${old}`:`${c.name} → ${n}`)}
 $('#nok').onclick=()=>{vis('#nd',0);ndc&&setNum(ndc,$('#ni').value)};$('#ncx').onclick=()=>vis('#nd',0);
 /* playback: native player first, hls.js second, next link only on a hard error */
 const V=$('#v');
-const getStreams=c=>{const k=fk(c),h=sc.get(k);if(h&&Date.now()-h.t<3e5)return h.p;
- const p=j(`${c.sv||base()}/stream/tv/${encodeURIComponent(c.id)}.json`).then(r=>(r.streams||[]).filter(s=>s.url));p.catch(()=>sc.delete(k));sc.set(k,{t:Date.now(),p});if(sc.size>40)sc.delete(sc.keys().next().value);return p};
+const idv=id=>[...new Set([id,encodeURIComponent(id)])];
+const getStreams=c=>{const k=fk(c),h=sc.get(k);if(h&&Date.now()-h.t<3e5)return h.p;const bs=c.sv||base();
+ const p=(async()=>{let err='';for(const id of idv(c.id)){try{const r=await j(`${bs}/stream/tv/${id}.json`),x=(r.streams||[]).filter(z=>z.url);if(x.length)return x}catch(e){err=String(e)}}if(err)throw new Error(err);return[]})();
+ p.then(x=>{if(!x.length)sc.delete(k)},()=>sc.delete(k));sc.set(k,{t:Date.now(),p});if(sc.size>40)sc.delete(sc.keys().next().value);return p};
+const metaOf=async c=>{for(const id of idv(c.id)){try{const r=await j(`${c.sv||base()}/meta/tv/${id}.json`);if(r?.meta)return r.meta}catch(e){}}return{}};
 const capHttp=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.CapacitorHttp;
 /* hls.js loader that goes through the phone's native HTTP stack: no CORS, custom headers work */
 class CapLoader{
@@ -253,7 +276,7 @@ function fail(why){if(!tries.length)return;if(tries[sti]?.m=='hls')hf=1;
  T.why=T.why||[];T.why.push(tries[sti].m+': '+why);$('#ne').textContent=T.why.slice(-3).join(' · ');
  if(T.done&&(T.re=(T.re||0)+1)<=5){toast('Reconnecting…');vis('#spin',1);const c=cur;setTimeout(()=>{if(cur===c&&tries.length)start()},1500);return}
  if(sti+1<tries.length){sti++;start()}else{if(hls){hls.destroy();hls=null}V.removeAttribute('src');(vis('#nosig',1),vis('#spin',0))}}
-const pfN=()=>{const i=chans.findIndex(x=>x.id==cur?.id);if(i>=0)[chans[i+1],chans[i-1]].forEach(c=>c&&getStreams(c).catch(()=>{}))};
+const pfN=()=>{const i=chans.findIndex(same);if(i>=0)[chans[i+1],chans[i-1]].forEach(c=>c&&getStreams(c).catch(()=>{}))};
 V.onwaiting=()=>{vis('#spin',1);if(hls?._qw)hls._qs++};
 V.onplaying=()=>{vis('#nosig',0);vis('#spin',0);clearTimeout(wd);playBusy=0;const m=tries[sti]?.m;
  if(T&&!T.done){T.done=1;if(m=='hls'){eng.g++;LS('eng',eng)}else if(hf){eng.b++;LS('eng',eng)}
@@ -262,11 +285,11 @@ V.onplaying=()=>{vis('#nosig',0);vis('#spin',0);clearTimeout(wd);playBusy=0;cons
  if(hls&&!hls._pa){const h=hls;h._pa=1;setTimeout(()=>{if(hls===h)applyQuality()},1500);setTimeout(()=>{if(hls===h)applyDelay()},2800)}
  if(!played){played=1;setTimeout(()=>{if(!listReady)loadCat(true)},2500)}};
 V.onerror=()=>{if(hls)return;if(V.getAttribute('src'))fail('player error '+(V.error?.code||''))};
-function step(d){let i=chans.findIndex(x=>x.id==cur?.id);if(i<0)return needAll().then(()=>{const c=byNum[num(cur)+d];c&&play(c)});if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
+function step(d){let i=chans.findIndex(same);if(i<0)return needAll().then(()=>{const c=byNum[num(cur)+d];c&&play(c)});if(chans.length)play(chans[(i+d+chans.length)%chans.length])}
 /* EPG */
 async function nowNext(c){
  let p=[];
- try{const m=(await j(`${c.sv||base()}/meta/tv/${encodeURIComponent(c.id)}.json`)).meta||{};
+ try{const m=await metaOf(c);
   p=(m.epg||m.programs||m.videos||[]).map(x=>({t:x.title||x.name,s:+new Date(x.start||x.released||x.startTime),e:+new Date(x.end||x.endTime||0)})).filter(x=>x.t&&x.s)}catch(e){}
  if(!p.length&&xmltv)p=xmlFor(c.name);
  p.sort((a,b)=>a.s-b.s);p.forEach((x,i)=>x.e=x.e||p[i+1]?.s||x.s+36e5);
@@ -350,12 +373,13 @@ $('#rec').addEventListener('touchend',()=>{if(!rs)return;const{c,dy,lock}=rs;rs=
 /* addons */
 function openSet(){closeD();vis('#set',1);renderSet();$('#ep').value=LS('epg')||''}
 function renderSet(){$('#sv').innerHTML=servers.map((s,i)=>`<div><button onclick="pick(${i})">${i==si?'✓ ':''}${esc(s.name)}</button><button onclick="del(${i})">✕</button></div>`).join('')}
-async function pick(i){si=i;LS('si',i);closeD();vis('#set',0);if(await loadServer()){await loadCat();toast('Switched to '+servers[si].name);setG(true)}}
-function del(i){servers.splice(i,1);LS('servers',servers);si=0;LS('si',0);renderSet()}
+async function pick(i){S.all=false;sv();si=i;LS('si',i);closeD();vis('#set',0);if(await loadServer()){await loadCat();toast('Switched to '+servers[si].name);setG(true)}}
+async function pickAll(){S.all=true;sv();closeD();vis('#set',0);if(await loadServer()){await loadCat();toast('Showing all addons together');setG(true)}}
+function del(i){servers.splice(i,1);LS('servers',servers);si=0;LS('si',0);if(servers.length<2)S.all=false;sv();renderSet()}
 $('#paste').onclick=async()=>{try{const C=window.Capacitor?.Plugins?.Clipboard,v=C?(await C.read()).value:await navigator.clipboard.readText();v?($('#nu').value=v.trim(),toast('Pasted')):toast('Clipboard is empty')}catch(e){toast('Could not read the clipboard')}};
 $('#add').onclick=async()=>{let u=$('#nu').value.trim().replace(/^stremio:\/\//i,'https://');if(!/^https?:\/\/.+/i.test(u))return toast('Paste a valid manifest URL');
  $('#nu').blur();let name;try{name=(await j(u)).name}catch(e){return toast('Could not read that manifest')}
- servers.push({name:name||new URL(u).hostname,url:u});LS('servers',servers);$('#nu').value='';pick(servers.length-1)};
+ servers.push({name:name||new URL(u).hostname,url:u});LS('servers',servers);$('#nu').value='';(S.all&&servers.length>1)?pickAll():pick(servers.length-1)};
 $('#sx').onclick=()=>{LS('epg',$('#ep').value.trim());loadXml();vis('#set',0)};
 $('#ex').onclick=exitApp;
 $('#gen').onchange=e=>{genre=e.target.value;loadCat()};
@@ -369,6 +393,19 @@ V.ontouchstart=e=>{ty=e.touches[0].clientY;tl=tsw=0;V.lt=setTimeout(()=>{tl=1;op
 V.ontouchmove=e=>{if(Math.abs(e.touches[0].clientY-ty)>20)clearTimeout(V.lt)};
 V.ontouchend=e=>{clearTimeout(V.lt);const d=e.changedTouches[0].clientY-ty;if(Math.abs(d)>80&&!tl){tsw=1;step(d<0?1:-1)}};
 V.onclick=()=>{if(tl||tsw){tl=tsw=0;return}if(open('#qm'))vis('#qm',0);else if(open('#qp'))vis('#qp',0);else if(open('#rec'))vis('#rec',0);else openRec()};
+/* addon test: shows exactly where an addon is slow or failing */
+async function diag(){
+ const L=[],show=()=>dlg('Addon test',L.map(t=>({t})),false,0,false,true);
+ const T=async(label,f)=>{const t0=performance.now();let r;try{r='✓ '+label+': '+await f()}catch(e){r='✗ '+label+': '+(e.message||e)}L.push(r+' ('+Math.round(performance.now()-t0)+' ms)');show()};
+ for(const s of activeServers()){const bs=baseOf(s);L.push('— '+s.name);show();let m;
+  await T('manifest',async()=>{m=await j(bs+'/manifest.json');return `${m.name||'?'} v${m.version||'?'}`});
+  const c=(m?.catalogs||[]).find(x=>x.type=='tv');if(!c){L.push('✗ no tv catalog');continue}
+  let first=[];await T(`catalog "${c.name}" page 1`,async()=>{first=await getPage(c,{},bs);return first.length+' channels'});
+  await T('next page (skip='+(first.length||100)+')',async()=>{const l=await getPage(c,{skip:first.length||100},bs);return l.length+' channels, '+(l[0]&&first[0]&&l[0].id==first[0].id?'skip is ignored':'skip works')});
+  await T('search "star"',async()=>(await getPage(c,{q:'star'},bs)).length+' results');
+  const ch=first[0];if(!ch)continue;
+  for(const id of idv(ch.id))await T('stream, id '+(id==ch.id?'as-is':'encoded'),async()=>{const r=await j(`${bs}/stream/tv/${id}.json`),x=(r.streams||[])[0];if(!x)throw new Error('reply has no streams');const u=x.url||x.externalUrl||'';return `${r.streams.length} link(s); ${/\.m3u8/.test(u)?'m3u8':/\.mpd/.test(u)?'DASH':/\.ts(\?|$)/.test(u)?'raw ts':'other'}; ${u?new URL(u,bs).host:'no url'}; headers ${x.behaviorHints?.proxyHeaders?'needed':'no'}`})}
+ L.push('Done');show()}
 /* back */
 function back(){
  if(open('#nd'))return $('#ncx').click();
