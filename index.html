@@ -18,7 +18,7 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #side{display:flex;flex-direction:column;background:#0e1116;border-right:1px solid #222;min-height:0}
 #cnt{padding:2.4vh 2.6vh;color:var(--m);font-size:3.4vh;border-bottom:1px solid #222}
 #cats{flex:1;overflow:auto}
-.c{padding:0 4vh;height:13.3vh;display:flex;align-items:center;gap:2vh;color:#9a9eaa;font-size:4.6vh}
+.c{padding:0 3vh 0 4vh;height:13.3vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#9a9eaa;font-size:4.4vh;min-width:0;overflow:hidden}.c .cn,.c small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c small{font-size:2.6vh;color:#6f7482}.c.sel small{color:#d6ecff}
 .c.sel{background:#2196f3;color:#fff}.c.f{outline:.5vh solid #6cb8ff;outline-offset:-.5vh}
 #sets{border-top:1px solid #222;padding:1.6vh 3vh}#sets .c{height:11vh;border-radius:2vh;padding:0 2vh}
 #list{overflow:auto;background:#181c25}
@@ -59,7 +59,7 @@ header b{font-size:5.2vh;font-weight:600;margin-right:1vh}
 #bdg{position:fixed;right:2vh;top:2vh;min-width:40vh;background:#101216f5;border-radius:2vh;padding:2vh 3vh;font-size:4.6vh;display:none;align-items:center;gap:2vh;z-index:4}#bdg.on{display:flex}#bdg img{width:7vh;height:7vh;object-fit:contain;margin-left:auto}
 #nosig{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:43vw;height:68vh;background:#000;border:.3vh solid #2a2a2a;border-radius:3vh;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6vh;font-size:5vh;color:#fff;pointer-events:none;text-align:center;padding:4vh}#nosig.on{display:flex}#guide.on~#nosig,#guide.on~#spin{display:none!important}
 #nosig i{width:22vh;height:15vh;border:1.6vh solid #fff;border-radius:2.4vh;display:block;position:relative;margin-bottom:2vh}#nosig i:before{content:'';position:absolute;left:50%;bottom:-4.6vh;width:7vh;height:2.8vh;background:#fff;transform:translateX(-50%)}#nosig i:after{content:'';position:absolute;left:50%;top:30%;width:4vh;height:4vh;border-radius:50%;background:#2196f3;transform:translateX(-50%)}
-#spin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}#spin.on{display:flex}#spin b{width:9vh;height:9vh;border-radius:50%;border:1.2vh solid #ffffff2e;border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#spin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4vh;pointer-events:none}#st{display:none;color:#9aa0ac;font-size:2.6vh;max-width:70vw;text-align:center}body.dbg #st{display:block}#spin.on{display:flex}#spin b{width:9vh;height:9vh;border-radius:50%;border:1.2vh solid #ffffff2e;border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;top:3vh;left:50%;transform:translateX(-50%);background:#000d;padding:1.6vh 3.4vh;border-radius:5vh;display:none;z-index:9;font-size:3.6vh;white-space:nowrap}
 #dlg,#set,#nd{position:fixed;inset:0;background:#000b;display:none;z-index:5;align-items:center;justify-content:center}#dlg.on,#set.on,#nd.on{display:flex}
 #dlg>div,#set>div,#nd>div{background:#0b0c0f;border:1px solid #2b2e36;padding:3vh;border-radius:3vh;width:62vw;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:1.2vh}
@@ -85,7 +85,7 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 <video id="v" autoplay playsinline poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video>
 <div id="guide"><header><b>TV Guide</b><button id="ex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg> Exit</button><span id="clk"></span><input id="q" placeholder="Search channels"><select id="gen"></select></header>
 <div id="side"><div id="cnt"></div><div id="cats"></div><div id="sets"></div></div><div id="list"></div></div>
-<div id="nosig"><i></i><span>Channel unavailable — try another channel</span><small id="ne"></small></div><div id="spin"><b></b></div><div id="qp"></div><div id="qm"></div><div id="rec"></div><div id="info"></div>
+<div id="nosig"><i></i><span>Channel unavailable — try another channel</span><small id="ne"></small></div><div id="spin"><b></b><small id="st"></small></div><div id="qp"></div><div id="qm"></div><div id="rec"></div><div id="info"></div>
 <div id="bdg"></div><div id="pad"></div><div id="toast"></div><div id="dlg"></div>
 <div id="nd"><div><h3 id="ndt"></h3><input id="ni" type="number" inputmode="numeric" placeholder="New channel number"><div class="bt"><button id="nok">Set number</button><button id="ncx">Cancel</button></div></div></div>
 <div id="set"><div><h3>Add Addon</h3><input id="nu" placeholder="Paste manifest URL here" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="bt"><button id="paste">Paste</button><button id="add">Add addon</button></div><h3>Your addons</h3><div id="sv"></div><input id="ep" placeholder="EPG XMLTV URL (optional)"><button id="sx">Close</button></div></div>
@@ -93,6 +93,7 @@ button:focus,input:focus,select:focus{outline:.5vh solid var(--a)}
 const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),nm=n=>n.toLowerCase().replace(/\s*(hd|sd|fhd)$/,'').trim();
 const S=Object.assign({auto:true,gs:false,cl:false,fs:1,aok:true,hc:{},hid:{},all:false,to:0,bf:30,dbg:true,disp:0,ql:'auto',lg:''},LS('S')),sv=()=>LS('S',S),FS=[['Small',.8],['Medium',1],['Large',1.2],['Very Large',1.4]];
+if(!S.v){S.v=2;S.to=20;sv()}
 let servers=LS('servers')||[],si=LS('si')||0,man,catalogs=[],cats=[],ci=0,cf=0,genre='',chans=[],cur=null,fi=0,pane='list',favs=LS('favs')||{},ord=LS('ord')||{},nums=LS('nums')||{},rec=LS('rec')||[];
 let hls,tries=[],sti=0,buf='',bt,it,xmltv=null,qt,D=null,mv=-1,qi=0,mi=0,pk=0,lp=0,lastL=0,lastB=0,wd,ALL=[],byCat={},baseNum={},numMap={},byNum={},allP,rn=0,listReady=false,played=0,lcT=0,ndc=null,act=0,playBusy=0,pbT,T=null,hf=0,lastI=0,prog=0,pft,eng=LS('eng')||{g:0,b:0};
 const sc=new Map();
@@ -108,7 +109,7 @@ function setG(on){vis('#guide',on);if(on){if(!listReady)loadCat();vis('#qm',0);v
 /* dialogs (settings opens as a side panel) */
 function dlg(title,items,keep,i=0,side=false,small=false){D={title,items,keep,i,side,small};drawD()}
 function drawD(){const e=$('#dlg');e.classList.add('on');e.classList.toggle('side',!!D.side);
- e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${D.small?' sm':''}${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 1.9.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
+ e.innerHTML=`<div><h3>${esc(D.title)}</h3>${D.items.map((x,i)=>`<div class="o${D.small?' sm':''}${i==D.i?' f':''}" data-i="${i}"><span>${esc(x.t)}</span>${x.on!==undefined?`<b class="tg${x.on?' on':''}"></b>`:x.v?`<em>${esc(x.v)}</em>`:''}</div>`).join('')}</div>${D.side?'<p class="ver">Version 2.0.0</p>':''}`;e.querySelector('.f')?.scrollIntoView({block:'nearest'})}
 function closeD(){D=null;vis('#dlg',0)}
 function pickD(i){const x=D.items[i];if(!x)return;D.i=i;lastI=i;const k=D.keep||x.keep;if(!k)closeD();x.f&&x.f();if(k&&D)drawD()}
 $('#dlg').onclick=e=>{const o=e.target.closest('.o');o?pickD(+o.dataset.i):e.target.id=='dlg'&&closeD()};
@@ -123,9 +124,9 @@ function settings(i=0){const t=(n,k,f)=>({t:n,on:S[k],keep:1,f:()=>{S[k]=!S[k];s
  {t:'Test addon (diagnostics)',f:diag},
  {t:'Switch link if not playing',v:S.to?S.to+' s':'Off',keep:1,f:()=>{S.to=S.to==0?10:S.to==10?20:0;sv();settings(D.i)}},
  {t:'Reset channel numbers',f:()=>{delete nums[scope()];LS('nums',nums);applyNums();loadCat(true);toast('Numbers reset')}},
- {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 1.9',v:'Stremio live TV player'}])}],true,i,true)}
+ {t:'Unhide all channels',f:()=>{S.hid={};sv();loadCat();toast('Channels restored')}},{t:'About',f:()=>dlg('About',[{t:'Live TV 2.0',v:'Stremio live TV player'}])}],true,i,true)}
 function serverMenu(){dlg('Select Server',[...(servers.length>1?[{t:((S.all&&servers.length>1)?'✓ ':'')+'All Addons (combined)',f:pickAll}]:[]),...servers.map((s,i)=>({t:((!S.all||servers.length<2)&&i==si?'✓ ':'')+s.name,f:()=>pick(i)})),{t:'＋ Add Addon (Manifest URL)',f:openSet}])}
-function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name,on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
+function hideCats(){dlg('Hide Categories',catalogs.map(c=>({t:c.name+(c.srv?' · '+c.srv:''),on:!!S.hc[c.id],keep:1,f(){this.on=!this.on;if(this.on)S.hc[c.id]=1;else delete S.hc[c.id];sv();buildCats()}})),true)}
 /* data: every page of every catalog, one addon or all addons together */
 const activeServers=()=>S.all&&servers.length>1?servers:[servers[si]].filter(Boolean),scope=()=>S.all&&servers.length>1?'*':base();
 function buildCats(){const id=cats[ci]?.id;cats=[{id:'__all',name:'All'},{id:'__fav',name:'Favourites'},...catalogs.filter(c=>!S.hc[c.id])];ci=Math.max(0,cats.findIndex(c=>c.id==id));cf=ci;renderCats()}
@@ -161,7 +162,7 @@ async function loadServer(){
  if(!servers.length){openSet();return false}
  const list=activeServers();catalogs=[];
  const ms=await Promise.all(list.map(async s=>{const bs=baseOf(s);try{const m=await j(bs+'/manifest.json');manC[bs]=Promise.resolve(m);return[s,bs,m]}catch(e){return null}}));
- for(const r of ms){if(!r)continue;const[s,bs,m]=r;for(const c of(m.catalogs||[]).filter(c=>c.type=='tv'))catalogs.push({...c,rid:c.id,id:bs+'|'+c.id,sv:bs,name:list.length>1?`${c.name} · ${s.name}`:c.name})}
+ for(const r of ms){if(!r)continue;const[s,bs,m]=r;for(const c of(m.catalogs||[]).filter(c=>c.type=='tv'))catalogs.push({...c,rid:c.id,id:bs+'|'+c.id,sv:bs,name:c.name,srv:list.length>1?s.name:''})}
  if(!catalogs.length){toast('Could not load the addon manifest');return false}
  if(ms.some(r=>!r))toast(ms.filter(r=>!r).length+' addon(s) could not be loaded');
  ci=0;genre='';allP=null;listReady=false;ALL=[];byCat={};baseNum={};numMap={};byNum={};buildCats();return true}
@@ -184,8 +185,8 @@ async function loadCat(bg){
  show(l,!!srv);
  if(srv){const r=await Promise.race([srv.catch(()=>[]),new Promise(r=>setTimeout(()=>r([]),9000))]);if(my==lcT)show(r.length?[...l,...r]:l,false)}}
 function renderCats(){
- $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}">${esc(c.name)}</div>`).join('');
- $('#sets').innerHTML=`<div class="c" data-i="${cats.length}">⚙ Settings</div>`;
+ $('#cats').innerHTML=cats.map((c,i)=>`<div class="c${i==ci?' sel':''}" data-i="${i}"><span class="cn">${esc(c.name)}</span>${c.srv?`<small>${esc(c.srv)}</small>`:''}</div>`).join('');
+ $('#sets').innerHTML=`<div class="c" data-i="${cats.length}"><span class="cn">⚙ Settings</span></div>`;
  const g=cats[ci]?.extra?.find(x=>x.name=='genre')?.options||[];
  $('#gen').innerHTML='<option value="">All genres</option>'+g.map(o=>`<option>${esc(o)}</option>`).join('');$('#gen').style.display=g.length?'':'none';$('#gen').value=genre;mark()}
 const rowH=(c,i)=>`<div class="r${i==mv?' mv':''}" data-i="${i}"><span class="n">${num(c)||''}</span><img loading="lazy" src="${im(c)}" onerror="this.style.visibility='hidden'"><span class="nm">${esc(c.name)}</span><span class="s${favs[fk(c)]?' on':''}" data-s="${i}">${favs[fk(c)]?'★':'☆'}</span></div>`;
@@ -225,26 +226,38 @@ const getStreams=c=>{const k=fk(c),h=sc.get(k);if(h&&Date.now()-h.t<3e5)return h
 const metaOf=async c=>{for(const id of idv(c.id)){try{const r=await j(`${c.sv||base()}/meta/tv/${id}.json`);if(r?.meta)return r.meta}catch(e){}}return{}};
 const capHttp=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.CapacitorHttp;
 /* hls.js loader that goes through the phone's native HTTP stack: no CORS, custom headers work */
+async function httpGet(url,h,bin,to){
+ for(let i=0;i<6;i++){
+  const r=await capHttp().request({method:'GET',url,headers:h||{},responseType:bin?'arraybuffer':'text',connectTimeout:to||10000,readTimeout:to||20000});
+  const loc=r.status>=300&&r.status<400&&(r.headers?.Location||r.headers?.location);
+  if(loc){url=new URL(loc,r.url||url).href;continue}
+  return{...r,url:r.url||url}}
+ throw new Error('too many redirects')}
 class CapLoader{
  constructor(cfg,h){this.h=h||{};this.stats={aborted:false,loaded:0,retry:0,total:0,chunkCount:0,bwEstimate:0,loading:{start:0,first:0,end:0},parsing:{start:0,end:0},buffering:{start:0,first:0,end:0}}}
  destroy(){this.stats.aborted=true}abort(){this.stats.aborted=true}
  load(ctx,cfg,cb){const st=this.stats,ab=ctx.responseType=='arraybuffer',hd={...this.h};
   if(ctx.rangeEnd)hd.Range=`bytes=${ctx.rangeStart||0}-${ctx.rangeEnd-1}`;
   st.loading.start=performance.now();
-  capHttp().request({method:'GET',url:ctx.url,headers:hd,responseType:ab?'arraybuffer':'text',connectTimeout:cfg.timeout||10000,readTimeout:cfg.timeout||20000}).then(r=>{
+  httpGet(ctx.url,hd,ab,cfg.timeout).then(r=>{
    if(st.aborted)return;{const n=performance.now();st.loading.end=n;st.loading.first=st.loading.start+Math.min(250,(n-st.loading.start)*.15)}
-   if(r.status>=400)return cb.onError({code:r.status,text:'HTTP '+r.status},ctx,r,st);
+   if(r.status>=300)return cb.onError({code:r.status,text:'HTTP '+r.status},ctx,r,st);
    let d=r.data;if(ab){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);d=u.buffer}
    st.loaded=st.total=ab?d.byteLength:d.length;cb.onSuccess({url:r.url||ctx.url,data:d,code:r.status},st,ctx,r)
   }).catch(e=>{if(!st.aborted)cb.onError({code:0,text:String(e)},ctx,null,st)})}
 }
+/* order a channel's links: Auto prefers 1080p/720p and keeps 4K as the last resort; Higher = biggest first; Lower = smallest first */
+const qrank=z=>{const t=[z.name,z.title,z.description,z.url].filter(Boolean).join(' ');return/2160|\b4k\b|uhd/i.test(t)?2160:/1440/.test(t)?1440:/1080|fhd/i.test(t)?1080:/720/.test(t)?720:/\bhd\b/i.test(t)?720:/480|\bsd\b/i.test(t)?480:/360/.test(t)?360:0};
+const orderLinks=ss=>{const key=S.ql=='high'?x=>-x.r:S.ql=='low'?x=>x.r||9999:x=>({1080:0,720:1,1440:2,480:3,0:4,360:5,2160:6})[x.r]??4;
+ return ss.map((s,i)=>({s,i,r:qrank(s)})).sort((x,y)=>key(x)-key(y)||x.i-y.i).map(x=>x.s)};
+const stage=t=>{if(S.dbg)$('#st').textContent=t};
 async function play(c){
  const bs=c.sv||base(),L=LS('last');cur=c;hf=0;T={t0:performance.now()};
  LS('last',{c:{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},ci:cats[ci]?.id||L?.ci,genre:cats.length?genre:(L?.genre||''),si});
  rec=[{id:c.id,name:c.name,logo:c.logo||c.poster,n:num(c),sv:bs},...rec.filter(x=>!(x.id==c.id&&(x.sv||bs)==bs))].slice(0,12);LS('rec',rec);
  playBusy=1;clearTimeout(pbT);pbT=setTimeout(()=>playBusy=0,12000);
  clearTimeout(wd);tries=[];vis('#nosig',0);vis('#spin',1);if(hls){hls.destroy();hls=null}V.pause();V.removeAttribute('src');V.load();$('#ne').textContent='';showInfo(c);setG(false);vis('#rec',0);vis('#qp',0);vis('#qm',0);
- let ss=[];try{ss=await getStreams(c)}catch(e){$('#ne').textContent='Addon request failed'}
+ stage('Getting links…');let ss=[];try{ss=orderLinks(await getStreams(c));stage(ss.length+' link(s) found')}catch(e){$('#ne').textContent='Addon request failed'}
  if(cur!==c)return;T.link=performance.now()-T.t0;
  const hf1=!!capHttp()&&!(eng.b>=2&&!eng.g);
  tries=ss.flatMap(s=>{const hd=s.behaviorHints?.proxyHeaders?.request,hl=!/\.(mp4|mkv|webm)(\?|$)/i.test(s.url)&&window.Hls&&Hls.isSupported();
@@ -252,19 +265,22 @@ async function play(c){
  sti=0;if(tries.length)start();else{if(!$('#ne').textContent)$('#ne').textContent='Addon returned no stream links';(vis('#nosig',1),vis('#spin',0))}}
 function start(){
  clearTimeout(wd);const{s,m}=tries[sti],h=s.behaviorHints?.proxyHeaders?.request||{};
+ stage(`link ${sti+1}/${tries.length} · ${m} · ${(()=>{try{return new URL(s.url).host}catch(e){return'?'}})()}`);
  if(hls){hls.destroy();hls=null}V.removeAttribute('src');
  if(m=='hls'){const cl=capHttp();
   const cfg={maxBufferLength:30,maxMaxBufferLength:90,backBufferLength:20,maxBufferHole:.6,nudgeMaxRetry:8,lowLatencyMode:false,testBandwidth:false,startFragPrefetch:true,abrBandWidthFactor:.8,abrBandWidthUpFactor:.6,
    manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:1,manifestLoadingRetryDelay:300,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,fragLoadingTimeOut:15000,fragLoadingMaxRetry:3,
    ...(cl?{loader:function(c){return new CapLoader(c,h)}}:{xhrSetup:x=>{for(const k in h){try{x.setRequestHeader(k,h[k])}catch(e){}}}})};
   const my=hls=new Hls(cfg);my._u=s.url;my._r=0;
+  my.on(Hls.Events.MANIFEST_PARSED,(e,d)=>stage('playlist ok · '+d.levels.length+' level(s)'));my.on(Hls.Events.FRAG_LOADING,()=>stage('loading first segment…'));my.on(Hls.Events.FRAG_LOADED,()=>stage('segment loaded'));
+  my.on(Hls.Events.ERROR,(e,d)=>stage((d.fatal?'ERROR ':'warn ')+d.details+(d.response?.code?' '+d.response.code:'')));
   my.loadSource(s.url);my.attachMedia(V);
   my.on(Hls.Events.MANIFEST_PARSED,()=>{if(hls===my)applyPrefs()});my.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{if(hls===my)applyPrefs()});
   my.on(Hls.Events.FRAG_BUFFERED,()=>{my._r=0});
   my.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&hls===my)herr(my,d)})}
  else V.src=s.url;
  V.play().catch(()=>{});
- const ms=S.to?S.to*1000:(m=='hls'&&!eng.g&&tries.some(t=>t.m=='native')?10000:0);if(ms)wd=setTimeout(()=>fail('timed out'),ms)}
+ const ms=(S.to&&sti<tries.length-1)?S.to*1000:(m=='hls'&&!eng.g&&tries.some(t=>t.m=='native')?10000:0);if(ms)wd=setTimeout(()=>fail('timed out'),ms)}
 /* a fatal hls error first gets recovery attempts; only then do we give up on this link */
 function herr(my,d){
  if(my.manualLevel>=0&&!my._qr){my._qr=1;my.nextLevel=-1}
@@ -393,6 +409,22 @@ V.ontouchstart=e=>{ty=e.touches[0].clientY;tl=tsw=0;V.lt=setTimeout(()=>{tl=1;op
 V.ontouchmove=e=>{if(Math.abs(e.touches[0].clientY-ty)>20)clearTimeout(V.lt)};
 V.ontouchend=e=>{clearTimeout(V.lt);const d=e.changedTouches[0].clientY-ty;if(Math.abs(d)>80&&!tl){tsw=1;step(d<0?1:-1)}};
 V.onclick=()=>{if(tl||tsw){tl=tsw=0;return}if(open('#qm'))vis('#qm',0);else if(open('#qp'))vis('#qp',0);else if(open('#rec'))vis('#rec',0);else openRec()};
+/* looks at a stream the way the player would: redirects, playlist kind, levels, first segment */
+async function probe(u,h,push){
+ const get=async(url,bin)=>{if(capHttp())return httpGet(url,h,bin,12000);const r=await fetch(url,{headers:h});return{status:r.status,headers:Object.fromEntries(r.headers),data:bin?await r.arrayBuffer():await r.text(),url:r.url||url}};
+ const r=await get(u,false),ct=r.headers?.['content-type']||r.headers?.['Content-Type']||'?',txt=typeof r.data=='string'?r.data:'';
+ push(`playlist: HTTP ${r.status}${r.url!=u?' · redirected to '+new URL(r.url).host:''} · ${ct} · ${txt.length} bytes`);
+ if(!txt.startsWith('#EXTM3U')){push('✗ not an HLS playlist: '+JSON.stringify(txt.slice(0,40))+' (raw TS, DASH or an error page)');return}
+ let media=txt,mu=r.url;
+ if(/#EXT-X-STREAM-INF/.test(txt)){const ls=txt.split('\n'),lv=[];ls.forEach(l=>{if(l.startsWith('#EXT-X-STREAM-INF')){lv.push(`${(l.match(/RESOLUTION=(\d+x\d+)/)||[])[1]||'?'} ${Math.round(((l.match(/BANDWIDTH=(\d+)/)||[])[1]||0)/1e5)/10}Mbps ${(l.match(/CODECS="([^"]+)"/)||[])[1]||''}`)}});
+  push('master playlist, '+lv.length+' level(s): '+lv.slice(0,4).join(' | '));
+  const f=ls.find((l,i)=>ls[i-1]?.startsWith('#EXT-X-STREAM-INF')&&l.trim());if(!f)return;
+  const r2=await get(new URL(f.trim(),r.url).href,false);push('level playlist: HTTP '+r2.status);media=typeof r2.data=='string'?r2.data:'';mu=r2.url}
+ const ln=media.split('\n'),seg=ln.find(l=>l.trim()&&!l.startsWith('#'));
+ push(`segments: ${ln.filter(l=>l.startsWith('#EXTINF')).length}${/#EXT-X-KEY/.test(media)?' · ENCRYPTED':''}${/#EXT-X-ENDLIST/.test(media)?' · VOD':' · live'}`);
+ if(!seg){push('✗ no segment in playlist');return}
+ const t1=performance.now(),r3=await get(new URL(seg.trim(),mu).href,true),n=r3.data?(typeof r3.data=='string'?r3.data.length*.75:r3.data.byteLength):0;
+ push(`first segment: HTTP ${r3.status} · ${Math.round(n/1024)} KB · ${Math.round(performance.now()-t1)} ms`)}
 /* addon test: shows exactly where an addon is slow or failing */
 async function diag(){
  const L=[],show=()=>dlg('Addon test',L.map(t=>({t})),false,0,false,true);
@@ -403,8 +435,8 @@ async function diag(){
   let first=[];await T(`catalog "${c.name}" page 1`,async()=>{first=await getPage(c,{},bs);return first.length+' channels'});
   await T('next page (skip='+(first.length||100)+')',async()=>{const l=await getPage(c,{skip:first.length||100},bs);return l.length+' channels, '+(l[0]&&first[0]&&l[0].id==first[0].id?'skip is ignored':'skip works')});
   await T('search "star"',async()=>(await getPage(c,{q:'star'},bs)).length+' results');
-  const ch=first[0];if(!ch)continue;
-  for(const id of idv(ch.id))await T('stream, id '+(id==ch.id?'as-is':'encoded'),async()=>{const r=await j(`${bs}/stream/tv/${id}.json`),x=(r.streams||[])[0];if(!x)throw new Error('reply has no streams');const u=x.url||x.externalUrl||'';return `${r.streams.length} link(s); ${/\.m3u8/.test(u)?'m3u8':/\.mpd/.test(u)?'DASH':/\.ts(\?|$)/.test(u)?'raw ts':'other'}; ${u?new URL(u,bs).host:'no url'}; headers ${x.behaviorHints?.proxyHeaders?'needed':'no'}`})}
+  const ch=first[0];if(!ch)continue;let okx=null;
+  for(const id of idv(ch.id))await T('stream, id '+(id==ch.id?'as-is':'encoded'),async()=>{const r=await j(`${bs}/stream/tv/${id}.json`),x=(r.streams||[])[0];if(!x)throw new Error('reply has no streams');okx=okx||x;const u=x.url||x.externalUrl||'';return `${r.streams.length} link(s) [${r.streams.slice(0,5).map(z=>String(z.name||z.title||'?').replace(/\s+/g,' ').slice(0,14)).join(' | ')}]; ${/\.m3u8/.test(u)?'m3u8':/\.mpd/.test(u)?'DASH':/\.ts(\?|$)/.test(u)?'raw ts':'other'}; ${u?new URL(u,bs).host:'no url'}; headers ${x.behaviorHints?.proxyHeaders?'needed':'no'}`});if(okx){const push=t=>{L.push(t);show()};try{await probe(okx.url,okx.behaviorHints?.proxyHeaders?.request||{},push)}catch(e){push('✗ probe: '+(e.message||e))}}}
  L.push('Done');show()}
 /* back */
 function back(){
