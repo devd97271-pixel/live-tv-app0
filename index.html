@@ -970,7 +970,7 @@ if (S.v < 3) {
   sv();
 }
 let servers = LS("servers") || [], si = LS("si") || 0, man, catalogs = [], cats = [], ci = 0, cf = 0, genre = "", chans = [], cur = null, fi = 0, pane = "list", favs = LS("favs") || {}, ord = LS("ord") || {}, nums = LS("nums") || {}, rec = LS("rec") || [];
-let hls, tries = [], sti = 0, buf = "", bt, it, xmltv = null, qt, D = null, mv = -1, qi = 0, mi = 0, pk = 0, lp = 0, lastL = 0, lastB = 0, wd, ALL = [], byCat = {}, baseNum = {}, numMap = {}, byNum = {}, allP, rn = 0, listReady = false, played = 0, lcT = 0, ndc = null, act = 0, playBusy = 0, pbT, T = null, hf = 0, lastI = 0, prog = 0, pft, eng = LS("eng") || { g: 0, b: 0 };
+let PART = [], allDone = false, netFail = {}, hls, tries = [], sti = 0, buf = "", bt, it, xmltv = null, qt, D = null, mv = -1, qi = 0, mi = 0, pk = 0, lp = 0, lastL = 0, lastB = 0, wd, ALL = [], byCat = {}, baseNum = {}, numMap = {}, byNum = {}, allP, rn = 0, listReady = false, played = 0, lcT = 0, ndc = null, act = 0, playBusy = 0, pbT, T = null, hf = 0, lastI = 0, prog = 0, pft, eng = LS("eng") || { g: 0, b: 0 };
 const sc = /* @__PURE__ */ new Map();
 const baseOf = (s) => s.url.replace(/\/manifest\.json.*$/, ""), base = () => servers[si] ? baseOf(servers[si]) : "", j = async (u) => (await fetch(u)).json();
 const fk = (c) => (c.sv || base()) + "|" + c.id, im = (c) => esc(c.logo || c.poster || ""), open = (id) => $(id).classList.contains("on"), vis = (id, on) => $(id).classList.toggle("on", !!on);
@@ -1146,11 +1146,15 @@ const cu = (c, o, bs) => {
   return "".concat(bs, "/catalog/tv/").concat(encodeURIComponent(c.rid || c.id)).concat(x.length ? "/" + x.join("&") : "", ".json");
 };
 const getPage = async (c, o, bs) => {
-  try {
-    return (await j(cu(c, o, bs))).metas || [];
-  } catch (e) {
-    return [];
+  for (let i = 0; i < 3; i++) {
+    try {
+      return (await j(cu(c, o, bs))).metas || [];
+    } catch (e) {
+      await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+    }
   }
+  netFail[bs] = 1;
+  return [];
 };
 const gate = async (f) => {
   while (act >= 5 || playBusy) await new Promise((r) => setTimeout(r, 250));
@@ -1169,6 +1173,7 @@ async function getM(c, g, bs = c.sv || base(), q, maxP = 400, bg) {
       seen.add(x.id);
       x.sv = bs;
       out.push(x);
+      if (bg && !allDone) PART.push(x);
       n++;
     }
     if (bg) {
@@ -1272,20 +1277,23 @@ async function fetchSrv(bs, bg) {
   await Promise.all(cs.map(async (c) => {
     map[c.id] = (await getM(c, "", bs, void 0, 400, bg)).map((x) => ({ id: x.id, name: x.name, logo: x.logo || x.poster || "" }));
   }));
-  idbSet("cat2|" + bs, { t: Date.now(), map });
+  idbSet("cat3|" + bs, { t: netFail[bs] ? 0 : Date.now(), map });
+  delete netFail[bs];
   return map;
 }
 async function loadAll() {
   const svs = [...new Set(catalogs.map((c) => c.sv))], maps = {}, stale = [];
   prog = 0;
   await Promise.all(svs.map(async (bs) => {
-    const c = await idbGet("cat2|" + bs);
+    const c = await idbGet("cat3|" + bs);
     if ((c == null ? void 0 : c.map) && Object.values(c.map).some((l) => l.length)) {
       maps[bs] = c.map;
       if (Date.now() - c.t > 6 * 36e5) stale.push(bs);
     } else maps[bs] = await fetchSrv(bs, true);
   }));
   build(maps);
+  allDone = true;
+  PART = [];
   stale.forEach((bs) => fetchSrv(bs, true));
 }
 async function loadServer() {
@@ -1323,6 +1331,8 @@ async function loadServer() {
   ci = 0;
   genre = "";
   allP = null;
+  allDone = false;
+  PART = [];
   listReady = false;
   ALL = [];
   byCat = {};
@@ -1336,14 +1346,26 @@ async function loadCat(bg) {
   var _a2;
   const c = cats[ci], q = $("#q").value.trim(), ql = q.toLowerCase(), my = ++lcT;
   if (!bg) $("#cnt").textContent = "NOW / Loading\u2026";
-  if (q && !ALL.length) needAll();
+  if (!allDone && (q || c.id == "__all")) needAll().then(() => {
+    if (my != lcT) return;
+    const was = chans[fi];
+    loadCat(true).then(() => {
+      fi = Math.max(0, chans.findIndex((x) => was && fk(x) == fk(was)));
+      mark();
+    });
+  });
   else await needAll();
   if (my != lcT) return;
-  const mt = (x) => x.name.toLowerCase().includes(ql);
+  const flat = (s) => String(s || "").normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, ""), words = flat(ql).split(/\s+/).filter(Boolean), tight = words.join("");
+  const mt = (x) => {
+    const n = flat(x.name);
+    return words.every((w) => n.includes(w)) || n.replace(/[\s\-_.|]+/g, "").includes(tight);
+  };
+  const pool = ALL.length ? ALL : PART;
   let l, srv = null;
   if (c.id == "__fav") l = Object.values(favs).filter(mt);
   else if (c.id == "__all" || S.gs && q) {
-    l = q ? ALL.filter(mt) : ALL;
+    l = q ? pool.filter(mt) : pool;
     if (q) srv = Promise.all((S.gs ? servers : activeServers()).map((s) => searchSrv(baseOf(s), q))).then((r) => r.flat());
   } else {
     l = genre ? await getM(c, genre) : byCat[c.id] || [];
@@ -1807,6 +1829,20 @@ function fail(why) {
     }
     V.removeAttribute("src");
     vis("#nosig", 1), vis("#spin", 0);
+    nativePlay();
+  }
+}
+async function nativePlay() {
+  const P = window.Capacitor && Capacitor.Plugins.NativePlayer, c = cur;
+  if (!P) return;
+  for (const s of [...new Set(tries.map((t) => t.s))]) {
+    if (cur !== c || open("#guide")) return;
+    const h = s.behaviorHints && s.behaviorHints.proxyHeaders && s.behaviorHints.proxyHeaders.request;
+    const r = await P.play({ url: s.url, headers: h || {} });
+    if (r.action == "exit") return exitApp();
+    if (r.action == "guide") return setG(true);
+    if (r.action == "next" || r.action == "prev") return step(r.action == "next" ? 1 : -1);
+    $("#ne").textContent = "native: " + r.error;
   }
 }
 const pfN = () => {
@@ -2473,14 +2509,21 @@ function back() {
     mv = -1;
     return loadCat(true);
   }
-  if (open("#guide")) return cur ? setG(false) : exitApp();
-  if (Date.now() - lastB < 3e3) {
-    lastB = 0;
-    setG(true);
-  } else {
-    lastB = Date.now();
-    toast("Press back again to open TV Guide");
+  if (open("#guide")) {
+    const q = $("#q"), had = q.value, l = LS("last");
+    q.blur();
+    q.value = "";
+    if (cur) {
+      if (had) loadCat();
+      return setG(false);
+    }
+    if (l && servers.length) return play(l.c);
+    if (had) {
+      pane = "list";
+      return loadCat();
+    }
   }
+  exitApp();
 }
 (_c = (_b = (_a = window.Capacitor) == null ? void 0 : _a.Plugins) == null ? void 0 : _b.App) == null ? void 0 : _c.addListener("backButton", back);
 setInterval(() => $("#clk").textContent = tm(Date.now()).toLowerCase(), 3e4);
@@ -2512,8 +2555,10 @@ document.onkeydown = (e) => {
     return;
   }
   if (t == "INPUT" || t == "SELECT") {
-    if (k == "Escape" || dn) {
+    if (k == "Escape" || dn || e.keyCode == 40 || e.keyCode == 20) {
+      e.preventDefault();
       e.target.blur();
+      fi = 0;
       pane = "list";
       mark();
     }
@@ -2613,6 +2658,18 @@ document.onkeydown = (e) => {
   } else if ((k == "f" || k == "*") && pane == "list" && chans[fi]) toggleFav(chans[fi]);
   mark();
 };
+window.tvDown = () => {
+  if (document.activeElement !== $("#q")) return;
+  $("#q").blur();
+  pane = "list";
+  fi = 0;
+  mark();
+};
+document.addEventListener("focusin", (e) => {
+  if (open("#guide") && e.target.tagName == "BUTTON" && e.target.closest("header")) e.target.blur();
+});
+$("#ex").tabIndex = -1;
+$("#q").setAttribute("enterkeyhint", "search");
 (async () => {
   applyFs();
   applyDbg();
