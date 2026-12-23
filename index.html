@@ -12,7 +12,7 @@ window.addEventListener("error", function (e) { if (e.message) showErr(e.message
 window.addEventListener("unhandledrejection", function (e) { showErr(e.reason && e.reason.message || e.reason); });
 </script>
 <script>
-window.DEFAULT_ADDON='';/* yaha apna manifest URL daalo, jaise 'https://example.com/manifest.json' - TV pe typing nahi karni padegi */
+window.DEFAULT_ADDON='https://cncverse.dpdns.org/u/p_dor4vr42tcffed/manifest.json';/* yaha apna manifest URL daalo, jaise 'https://example.com/manifest.json' - TV pe typing nahi karni padegi */
 (function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:1px';d.innerHTML='<i style="height:0"></i><i style="height:0"></i>';document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' ng';document.documentElement.removeChild(d)})();
 window.addEventListener('error',function(e){var b=document.getElementById('err');if(!b){b=document.createElement('pre');b.id='err';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:12px;background:#a00;color:#fff;font:16px monospace;white-space:pre-wrap;max-height:50%;overflow:auto';document.body?document.body.appendChild(b):document.documentElement.appendChild(b)}b.textContent+=(e.message||'error')+' @'+(e.lineno||'')+'\n'});
 </script>
@@ -1079,6 +1079,10 @@ function settings(i = 0) {
       settings(D.i);
     } },
     { t: "Display Size", v: DISP[S.disp], f: () => prefMenu("Display Size (all channels)", DISP.map((t2, k) => ({ t: t2, sel: S.disp == k, f: () => setDisp(k) })), lastI) },
+    { t: "TV Player (smooth, HD)", v: S.nat ? "On" : "Off", keep: 1, f: () => {
+      S.nat = !S.nat;
+      sv();
+    } },
     { t: "Quality", v: QN[S.ql], f: () => prefMenu("Quality (all channels)", Object.keys(QN).map((k) => ({ t: QN[k], sel: S.ql == k, f: () => {
       S.ql = k;
     } })), lastI) },
@@ -1707,7 +1711,12 @@ async function play(c) {
     return hl && (hd || hf1) ? [{ s, m: "hls" }, { s, m: "native" }] : hl ? [{ s, m: "native" }, { s, m: "hls" }] : [{ s, m: "native" }];
   });
   sti = 0;
-  if (tries.length) start();
+  if (tries.length && S.nat && window.Capacitor && Capacitor.Plugins.NativePlayer) {
+    vis("#spin", 0);
+    nativePlay().then(() => {
+      if (cur === c && !open("#guide")) vis("#nosig", 1);
+    });
+  } else if (tries.length) start();
   else {
     if (!$("#ne").textContent) $("#ne").textContent = "Addon returned no stream links";
     vis("#nosig", 1), vis("#spin", 0);
@@ -1732,9 +1741,9 @@ function start() {
   if (m == "hls") {
     const cl = capHttp();
     const cfg = __spreadValues({
-      maxBufferLength: 20,
-      maxMaxBufferLength: 40,
-      maxBufferSize: 3e7,
+      maxBufferLength: 30,
+      maxMaxBufferLength: 60,
+      maxBufferSize: 5e7,
       backBufferLength: 8,
       capLevelToPlayerSize: true,
       maxBufferHole: 0.6,
